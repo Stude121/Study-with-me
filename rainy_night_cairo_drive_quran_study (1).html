@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rainy Night Cairo Drive &amp; Quran Study</title>
+  <!-- Tailwind CSS for responsive layout & clean controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter for crisp UI, JetBrains Mono for timer/gauges, Amiri for Arabic shop signs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography & full-viewport lock without scrollbars */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07090e;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f5f5f4;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-arabic-sign {
+      font-family: 'Amiri', serif;
+    }
+
+    .font-arabic-ui {
+      font-family: 'Cairo', 'Amiri', sans-serif;
+    }
+
+    /* Main full-screen scene canvas */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Subtle frosted glass panel aesthetic */
+    .glass-panel {
+      background: rgba(12, 15, 22, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Tactile cassette deck button styling */
+    .deck-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .deck-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Spinning cassette reel animation */
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .reel-spin {
+      animation: spinReel 3.2s linear infinite;
+    }
+    .reel-paused {
+      animation-play-state: paused;
+    }
+
+    /* Custom slim range sliders */
+    input[type="range"].warm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].warm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fbbf24;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    }
+
+    input[type="range"].warm-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: #fbbf24;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    }
+
+    /* Hide number input spinners cleanly */
+    input.timer-input::-webkit-outer-spin-button,
+    input.timer-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input.timer-input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport 3D-projected rainy street, traffic, vendor & POV canvas -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Arabic Study Prayer Modal when first entering the website -->
+  <div id="studyDuaModal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md transition-opacity duration-300">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center space-y-4 border border-amber-400/35">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-2xl">
+        🤲
+      </div>
+      <div class="text-xs uppercase tracking-widest text-amber-300/90 font-semibold">
+        دعاء المذاكرة وطلب العلم
+      </div>
+      <p dir="rtl" class="font-arabic-ui text-xl sm:text-2xl leading-relaxed text-amber-50 font-bold">
+        اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا، اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا
+      </p>
+      <p dir="rtl" class="font-arabic-ui text-sm text-stone-300">
+        بالتوفيق والبركة في رحلة دراستك ❤️
+      </p>
+      <button id="closeDuaModalBtn" type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-sm shadow-lg shadow-amber-500/25 transition cursor-pointer">
+        ابدأ المذاكرة • Start
+      </button>
+    </div>
+  </div>
+
+  <!-- Periodic Encouraging Arabic Message Banner with Hearts -->
+  <div id="encouragementBanner"
+    class="fixed top-28 sm:top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-all duration-500 max-w-[92vw] w-auto">
+    <div dir="rtl"
+      class="glass-panel px-5 py-2.5 rounded-2xl border border-rose-400/35 bg-stone-950/85 shadow-xl flex items-center gap-2.5 text-center">
+      <span class="text-rose-400 text-base shrink-0">❤️</span>
+      <span id="encouragementText" class="font-arabic-ui text-sm sm:text-base font-semibold text-amber-50"></span>
+      <span class="text-rose-400 text-base shrink-0">💖</span>
+    </div>
+  </div>
+
+  <!-- Toast notification container (replaces alert/confirm) -->
+  <div id="toastBanner"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-200 flex items-center gap-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastText">Ready</span>
+  </div>
+
+  <!-- Top HUD: Study & Break Timer (Left) + Cassette Quran Player & Mix Controls (Right) -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-2.5 pointer-events-none">
+
+    <!-- STUDY & BREAK TIMER CARD -->
+    <section aria-label="Study and Break Timer"
+      class="pointer-events-auto glass-panel rounded-2xl p-3 sm:p-3.5 w-full lg:w-[430px] max-w-full">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span id="phaseBadge"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Study Session
+          </span>
+          <span id="sessionCounter" class="text-xs text-stone-400">Cycle #1</span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="toggleTimerConfigBtn" type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 border border-white/10 transition cursor-pointer">
+            ⚙️ Set Durations
+          </button>
+          <button id="switchPhaseBtn" type="button" title="Switch between Study and Break"
+            class="px-2 py-1 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-amber-200 border border-white/10 transition cursor-pointer">
+            ⇄ Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Countdown Readout & Controls -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div id="timerDisplay" class="font-mono-num text-3xl sm:text-4xl font-bold tracking-tight text-amber-50 drop-shadow">
+            25:00
+          </div>
+          <div id="timerSubStatus" class="text-[11px] text-stone-400 mt-0.5">
+            Study 25m 00s • Break 5m 00s
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="startPauseTimerBtn" type="button"
+            class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-lg shadow-amber-500/25 transition cursor-pointer">
+            ▶ Start
+          </button>
+          <button id="resetTimerBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-stone-800/90 rounded-full overflow-hidden mt-2.5">
+        <div id="timerProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 100%;"></div>
+      </div>
+
+      <!-- Expandable Minutes & Seconds Configuration Drawer -->
+      <div id="timerConfigDrawer" class="hidden mt-3 pt-3 border-t border-white/10 space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Study Duration (Minutes & Seconds) -->
+          <div class="bg-stone-900/75 rounded-xl p-2 border border-white/5">
+            <div class="font-semibold text-amber-300 mb-1.5">📚 Study Duration</div>
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1">
+                <span class="block text-[10px] text-stone-400 mb-0.5">Min</span>
+                <input id="studyMinInput" type="number" min="0" max="300" value="25"
+                  class="timer-input w-full bg-stone-950 border border-white/15 rounded-lg px-2 py-1 font-mono-num text-stone-100 focus:outline-none focus:border-amber-400" />
+              </label>
+              <span class="text-stone-500 pt-3.5 font-bold">:</span>
+              <label class="flex-1">
+                <span class="block text-[10px] text-stone-400 mb-0.5">Sec</span>
+                <input id="studySecInput" type="number" min="0" max="59" value="0"
+                  class="timer-input w-full bg-stone-950 border border-white/15 rounded-lg px-2 py-1 font-mono-num text-stone-100 focus:outline-none focus:border-amber-400" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Break Duration (Minutes & Seconds) -->
+          <div class="bg-stone-900/75 rounded-xl p-2 border border-white/5">
+            <div class="font-semibold text-emerald-300 mb-1.5">☕ Break Duration</div>
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1">
+                <span class="block text-[10px] text-stone-400 mb-0.5">Min</span>
+                <input id="breakMinInput" type="number" min="0" max="120" value="5"
+                  class="timer-input w-full bg-stone-950 border border-white/15 rounded-lg px-2 py-1 font-mono-num text-stone-100 focus:outline-none focus:border-emerald-400" />
+              </label>
+              <span class="text-stone-500 pt-3.5 font-bold">:</span>
+              <label class="flex-1">
+                <span class="block text-[10px] text-stone-400 mb-0.5">Sec</span>
+                <input id="breakSecInput" type="number" min="0" max="59" value="0"
+                  class="timer-input w-full bg-stone-950 border border-white/15 rounded-lg px-2 py-1 font-mono-num text-stone-100 focus:outline-none focus:border-emerald-400" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Presets + Apply Button -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1">
+            <button type="button" data-preset="25:0:5:0" class="preset-btn px-2 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-[11px] text-stone-300 cursor-pointer">25m / 5m</button>
+            <button type="button" data-preset="45:0:10:0" class="preset-btn px-2 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-[11px] text-stone-300 cursor-pointer">45m / 10m</button>
+            <button type="button" data-preset="15:30:3:0" class="preset-btn px-2 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-[11px] text-stone-300 cursor-pointer">15m30s / 3m</button>
+          </div>
+          <button id="applyTimerConfigBtn" type="button"
+            class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-xs cursor-pointer">
+            Apply Durations
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VINTAGE CASSETTE QURAN PLAYER & AMBIENT MIXER CARD -->
+    <section aria-label="Vintage Cassette Quran Player"
+      class="pointer-events-auto glass-panel rounded-2xl p-3 sm:p-3.5 w-full lg:w-[490px] max-w-full">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+
+        <!-- Miniature Vintage Cassette Tape Visual -->
+        <div class="relative shrink-0 w-full sm:w-32 h-20 rounded-xl bg-gradient-to-br from-stone-800 via-stone-900 to-black border border-amber-500/30 p-2 flex flex-col justify-between overflow-hidden">
+          <!-- Tape label -->
+          <div class="bg-amber-100 text-stone-900 rounded px-1.5 py-0.5 flex items-center justify-between text-[9px] font-bold tracking-tight">
+            <span class="truncate" id="cassetteLabelReciter">A. BASIT</span>
+            <span class="text-amber-800">SIDE A • 90</span>
+          </div>
+          <!-- Two spinning tape reels -->
+          <div class="flex items-center justify-around my-auto">
+            <div id="reelLeft" class="w-6 h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
+              <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+            </div>
+            <div class="w-7 h-3.5 rounded-sm bg-stone-950/90 border border-stone-700 flex items-center justify-center">
+              <div id="tapeLed" class="w-1.5 h-1.5 rounded-full bg-stone-600"></div>
+            </div>
+            <div id="reelRight" class="w-6 h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
+              <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+            </div>
+          </div>
+          <div class="text-[8px] font-mono-num text-stone-400 flex justify-between">
+            <span id="cassetteStatusText">STOPPED</span>
+            <span id="surahClockText">00:00</span>
+          </div>
+        </div>
+
+        <!-- Reciter, Surah & Deck Controls -->
+        <div class="flex-1 min-w-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="reciterSelect" aria-label="Select Quran Reciter"
+              class="flex-1 min-w-[150px] bg-stone-950/90 border border-amber-500/30 rounded-lg px-2 py-1 text-xs text-amber-100 focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="0">🎙️ Sheikh Abdul Basit</option>
+              <option value="1">🎙️ Sheikh Mahmoud El-Banna</option>
+              <option value="2">🎙️ Sheikh Mahmoud Al-Hussary</option>
+              <option value="3">🎙️ Sheikh Maher Al-Muaiqly</option>
+              <option value="4">🎙️ Sheikh Yasser Al-Dosari</option>
+            </select>
+
+            <select id="surahSelect" aria-label="Select Surah"
+              class="w-32 bg-stone-950/90 border border-white/15 rounded-lg px-2 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+            </select>
+          </div>
+
+          <!-- Cassette Transport Buttons + Tape EQ + Mixer Toggle -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1">
+              <button id="prevSurahBtn" type="button" title="Previous Surah"
+                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                ⏮
+              </button>
+              <button id="playPauseQuranBtn" type="button"
+                class="deck-btn px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-xs shadow cursor-pointer">
+                ▶ Play
+              </button>
+              <button id="stopQuranBtn" type="button" title="Stop Cassette"
+                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                ⏹
+              </button>
+              <button id="nextSurahBtn" type="button" title="Next Surah"
+                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                ⏭
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button id="tapeWarmthBtn" type="button" title="Toggle Analog Cassette Tape EQ"
+                class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/35 hover:bg-amber-500/30 transition cursor-pointer">
+                Tape EQ: ON
+              </button>
+              <button id="toggleMixerBtn" type="button" title="Adjust Rain, Wipers, Street & Quran Volumes"
+                class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
+                🎚️ Mix
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expandable Audio Mixer Drawer -->
+      <div id="mixerDrawer" class="hidden mt-3 pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
+        <label class="space-y-1">
+          <div class="flex justify-between text-stone-300"><span>Quran</span><span id="quranVolVal" class="font-mono-num text-amber-300">85%</span></div>
+          <input id="quranVolSlider" type="range" min="0" max="100" value="85" class="warm-slider w-full" />
+        </label>
+        <label class="space-y-1">
+          <div class="flex justify-between text-stone-300"><span>Rain</span><span id="rainVolVal" class="font-mono-num text-amber-300">85%</span></div>
+          <input id="rainVolSlider" type="range" min="0" max="100" value="85" class="warm-slider w-full" />
+        </label>
+        <label class="space-y-1">
+          <div class="flex justify-between text-stone-300"><span>Wipers</span><span id="wiperVolVal" class="font-mono-num text-amber-300">50%</span></div>
+          <input id="wiperVolSlider" type="range" min="0" max="100" value="50" class="warm-slider w-full" />
+        </label>
+        <label class="space-y-1">
+          <div class="flex justify-between text-stone-300"><span>Street</span><span id="streetVolVal" class="font-mono-num text-amber-300">35%</span></div>
+          <input id="streetVolSlider" type="range" min="0" max="100" value="35" class="warm-slider w-full" />
+        </label>
+        <div id="audioErrorNote" class="col-span-2 sm:col-span-4 text-[10px] text-amber-300/80 hidden"></div>
+      </div>
+    </section>
+  </header>
+
+  <!-- Bottom Floating Controls: Windshield Wiper Speed, Rain Intensity & Study Notes -->
+  <div class="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full glass-panel max-w-[96vw]">
+    <span class="text-[11px] font-semibold text-amber-200/90 pl-1">Wipers (5s):</span>
+    <div id="wiperModeGroup" class="flex items-center gap-1">
+      <button type="button" data-wiper="off" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">Off</button>
+      <button type="button" data-wiper="int" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-stone-950 cursor-pointer">5s CYCLE</button>
+      <button type="button" data-wiper="low" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">STEADY</button>
+      <button type="button" data-wiper="high" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">FAST</button>
+    </div>
+
+    <div class="h-4 w-px bg-white/15 mx-0.5 hidden sm:block"></div>
+
+    <label class="flex items-center gap-1.5 text-[11px] text-stone-300">
+      <span>🌧️ Rain</span>
+      <input id="rainIntensitySlider" type="range" min="20" max="100" value="85" class="warm-slider w-20 sm:w-24 cursor-pointer" />
+    </label>
+
+    <div class="h-4 w-px bg-white/15 mx-0.5 hidden sm:block"></div>
+
+    <button id="toggleNotesBtn" type="button"
+      class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition cursor-pointer pr-2.5">
+      📝 Notes &amp; Tasks
+    </button>
+  </div>
+
+  <!-- Study Notes & Tasks Drawer Panel -->
+  <aside id="notesDrawer" aria-label="Study Notes and Tasks"
+    class="hidden fixed bottom-24 right-3 sm:right-4 z-30 w-[92vw] sm:w-80 glass-panel rounded-2xl p-3.5 space-y-3 border border-amber-400/25">
+    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm">📝</span>
+        <h2 class="text-xs sm:text-sm font-semibold text-amber-200">Study Notes &amp; Tasks</h2>
+      </div>
+      <button id="closeNotesBtn" type="button" class="text-xs text-stone-400 hover:text-stone-200 px-1.5 py-0.5 rounded cursor-pointer">✕</button>
+    </div>
+
+    <!-- Add New Task Input -->
+    <form id="addTaskForm" class="flex items-center gap-1.5">
+      <input id="newTaskInput" type="text" placeholder="Write a study task..."
+        class="flex-1 bg-stone-950/90 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-400" />
+      <button type="submit"
+        class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-xs cursor-pointer">
+        Add
+      </button>
+    </form>
+
+    <!-- Task List -->
+    <ul id="taskList" class="max-h-36 overflow-y-auto space-y-1.5 pr-0.5 text-xs"></ul>
+
+    <!-- Freeform Study Notes Area -->
+    <div class="space-y-1 pt-1 border-t border-white/10">
+      <div class="flex items-center justify-between text-[11px] text-stone-400">
+        <span>Quick Notes</span>
+        <span id="notesSavedIndicator" class="text-emerald-400/90 text-[10px]">Saved</span>
+      </div>
+      <textarea id="studyNotesTextarea" rows="3" placeholder="Write key points, formulas, or reminders..."
+        class="w-full bg-stone-950/90 border border-white/15 rounded-xl p-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+    </div>
+  </aside>
+
+  <!-- Mandatory Attribution Footer at Bottom -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 py-2 px-4 text-center bg-stone-950/85 backdrop-blur-md border-t border-white/10 text-xs sm:text-sm font-medium tracking-wide text-amber-100/95">
+    Created by Omar Elhedaby
+  </footer>
+
+  <!-- Hidden audio element for Quran recitation streaming -->
+  <audio id="quranAudio" preload="none" crossorigin="anonymous"></audio>
+
+  <script>
+    /**
+     * ============================================================================
+     * RAINY NIGHT CAIRO DRIVE & QURAN STUDY TIMER
+     * Self-contained simulation, procedural Web Audio (rain, wipers, street,
+     * vintage engine, timer chime, tape EQ), Quran cassette player & study timer.
+     * ============================================================================
+     */
+
+    // --- 1. QURAN RECITERS & SURAHS CATALOG ---
+    const RECITERS = [
+      {
+        id: "abdul_basit",
+        shortLabel: "A. BASIT",
+        name: "Sheikh Abdul Basit Abdul Samad",
+        server: "https://server7.mp3quran.net/basit",
+        backupServer: "https://download.quranicaudio.com/quran/abdul_baset_mujawwad"
+      },
+      {
+        id: "mahmoud_el_banna",
+        shortLabel: "M. EL-BANNA",
+        name: "Sheikh Mahmoud El-Banna",
+        server: "https://server8.mp3quran.net/bna",
+        backupServer: "https://download.quranicaudio.com/quran/mahmood_ali_al_banna"
+      },
+      {
+        id: "mahmoud_al_hussary",
+        shortLabel: "AL-HUSSARY",
+        name: "Sheikh Mahmoud Khalil Al-Hussary",
+        server: "https://server13.mp3quran.net/husr",
+        backupServer: "https://download.quranicaudio.com/quran/mahmood_khalil_al-husary"
+      },
+      {
+        id: "maher_al_muaiqly",
+        shortLabel: "AL-MUAIQLY",
+        name: "Sheikh Maher Al-Muaiqly",
+        server: "https://server12.mp3quran.net/maher",
+        backupServer: "https://download.quranicaudio.com/quran/maher_al_muaiqly"
+      },
+      {
+        id: "yasser_al_dosari",
+        shortLabel: "AL-DOSARI",
+        name: "Sheikh Yasser Al-Dosari",
+        server: "https://server11.mp3quran.net/yasser",
+        backupServer: "https://download.quranicaudio.com/quran/yasser_ad-dussary"
+      }
+    ];
+
+    const SURAHS = [
+      { code: "001", name: "Al-Fatihah" },
+      { code: "002", name: "Al-Baqarah" },
+      { code: "018", name: "Al-Kahf" },
+      { code: "019", name: "Maryam" },
+      { code: "036", name: "Ya-Sin" },
+      { code: "055", name: "Ar-Rahman" },
+      { code: "067", name: "Al-Mulk" },
+      { code: "078", name: "An-Naba" },
+      { code: "093", name: "Ad-Duha" },
+      { code: "112", name: "Al-Ikhlas" }
+    ];
+
+    // --- 2. TOAST HELPER ---
+    let toastTimer = null;
+    function showToast(message, icon = "✨") {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastText");
+      const iconEl = document.getElementById("toastIcon");
+      textEl.textContent = message;
+      iconEl.textContent = icon;
+      banner.classList.remove("opacity-0");
+      banner.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove("opacity-100");
+        banner.classList.add("opacity-0");
+      }, 2800);
+    }
+
+    // --- 2B. ARABIC STUDY PRAYER MODAL & ENCOURAGING MESSAGES WITH HEARTS ---
+    const studyDuaModal = document.getElementById("studyDuaModal");
+    const closeDuaModalBtn = document.getElementById("closeDuaModalBtn");
+    closeDuaModalBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      studyDuaModal.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => {
+        studyDuaModal.classList.add("hidden");
+      }, 300);
+      showToast("اللهم بارك في وقتك وعملك ❤️", "🤲");
+    });
+
+    const ENCOURAGING_MESSAGES = [
+      "أنت قادر على تحقيق أحلامك، خطوة بخطوة ستصل بإذن الله",
+      "ما أجمل تعب المذاكرة حين يثمر نجاحًا وفخرًا يملأ قلبك",
+      "استعن بالله ولا تعجز، فكل دقيقة تبذلها اليوم تبني غدك المشرق",
+      "أحسنت الاستمرار! خذ نفسًا عميقًا وواصل بثبات وثقة",
+      "الله يرى جهدك وصبرك، وكل سعي صادق له أجر وجزاء جميل",
+      "قليل دائم خير من كثير منقطع، أنت على الطريق الصحيح"
+    ];
+
+    const encouragementBanner = document.getElementById("encouragementBanner");
+    const encouragementText = document.getElementById("encouragementText");
+    let encouragementIdx = 0;
+
+    function triggerEncouragingMessage() {
+      const msg = ENCOURAGING_MESSAGES[encouragementIdx % ENCOURAGING_MESSAGES.length];
+      encouragementIdx += 1;
+      encouragementText.textContent = msg;
+      encouragementBanner.classList.remove("opacity-0");
+      encouragementBanner.classList.add("opacity-100");
+      setTimeout(() => {
+        encouragementBanner.classList.remove("opacity-100");
+        encouragementBanner.classList.add("opacity-0");
+      }, 5200);
+    }
+
+    // Show first encouraging message after 25s, then every 55s
+    setTimeout(() => {
+      triggerEncouragingMessage();
+      setInterval(triggerEncouragingMessage, 55000);
+    }, 25000);
+
+    // --- 2C. STUDY NOTES & TASKS MANAGER ---
+    const toggleNotesBtn = document.getElementById("toggleNotesBtn");
+    const closeNotesBtn = document.getElementById("closeNotesBtn");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const addTaskForm = document.getElementById("addTaskForm");
+    const newTaskInput = document.getElementById("newTaskInput");
+    const taskListEl = document.getElementById("taskList");
+    const studyNotesTextarea = document.getElementById("studyNotesTextarea");
+    const notesSavedIndicator = document.getElementById("notesSavedIndicator");
+
+    let studyTasks = [];
+    try {
+      const savedTasks = localStorage.getItem("rainy_study_tasks_v1");
+      if (savedTasks) studyTasks = JSON.parse(savedTasks);
+      const savedNotes = localStorage.getItem("rainy_study_notes_v1");
+      if (savedNotes !== null) studyNotesTextarea.value = savedNotes;
+    } catch (_) {}
+
+    function persistTasks() {
+      try {
+        localStorage.setItem("rainy_study_tasks_v1", JSON.stringify(studyTasks));
+      } catch (_) {}
+    }
+
+    function renderTasks() {
+      taskListEl.innerHTML = "";
+      if (studyTasks.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "text-stone-500 text-center py-2 italic";
+        empty.textContent = "No tasks yet — add one above.";
+        taskListEl.appendChild(empty);
+        return;
+      }
+
+      studyTasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 bg-stone-900/80 border border-white/10 rounded-xl px-2.5 py-1.5";
+
+        const left = document.createElement("button");
+        left.type = "button";
+        left.className = "flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer";
+        left.addEventListener("click", () => {
+          studyTasks[index].done = !studyTasks[index].done;
+          persistTasks();
+          renderTasks();
+        });
+
+        const box = document.createElement("span");
+        box.className = task.done
+          ? "w-4 h-4 rounded bg-emerald-500 text-stone-950 flex items-center justify-center text-[10px] font-bold shrink-0"
+          : "w-4 h-4 rounded border border-amber-400/60 shrink-0";
+        box.textContent = task.done ? "✓" : "";
+
+        const label = document.createElement("span");
+        label.className = task.done ? "line-through text-stone-500 truncate" : "text-stone-200 truncate";
+        label.textContent = task.text;
+
+        left.appendChild(box);
+        left.appendChild(label);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "text-stone-500 hover:text-rose-400 text-xs px-1 cursor-pointer";
+        delBtn.textContent = "✕";
+        delBtn.title = "Delete task";
+        delBtn.addEventListener("click", () => {
+          studyTasks.splice(index, 1);
+          persistTasks();
+          renderTasks();
+        });
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        taskListEl.appendChild(li);
+      });
+    }
+
+    renderTasks();
+
+    toggleNotesBtn.addEventListener("click", () => {
+      notesDrawer.classList.toggle("hidden");
+    });
+    closeNotesBtn.addEventListener("click", () => {
+      notesDrawer.classList.add("hidden");
+    });
+
+    addTaskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = newTaskInput.value.trim();
+      if (!val) return;
+      studyTasks.unshift({ text: val, done: false });
+      newTaskInput.value = "";
+      persistTasks();
+      renderTasks();
+    });
+
+    let notesSaveTimeout = null;
+    studyNotesTextarea.addEventListener("input", () => {
+      notesSavedIndicator.textContent = "Saving...";
+      clearTimeout(notesSaveTimeout);
+      notesSaveTimeout = setTimeout(() => {
+        try {
+          localStorage.setItem("rainy_study_notes_v1", studyNotesTextarea.value);
+        } catch (_) {}
+        notesSavedIndicator.textContent = "Saved";
+      }, 250);
+    });
+
+    // --- 3. STUDY & BREAK TIMER ENGINE (MINUTES & SECONDS) ---
+    const timerState = {
+      mode: "study", // "study" | "break"
+      studyTotalSec: 25 * 60,
+      breakTotalSec: 5 * 60,
+      remainingSec: 25 * 60,
+      running: false,
+      completedCycles: 0
+    };
+
+    const timerDisplayEl = document.getElementById("timerDisplay");
+    const phaseBadgeEl = document.getElementById("phaseBadge");
+    const sessionCounterEl = document.getElementById("sessionCounter");
+    const timerSubStatusEl = document.getElementById("timerSubStatus");
+    const timerProgressBarEl = document.getElementById("timerProgressBar");
+    const startPauseTimerBtn = document.getElementById("startPauseTimerBtn");
+    const resetTimerBtn = document.getElementById("resetTimerBtn");
+    const switchPhaseBtn = document.getElementById("switchPhaseBtn");
+    const toggleTimerConfigBtn = document.getElementById("toggleTimerConfigBtn");
+    const timerConfigDrawer = document.getElementById("timerConfigDrawer");
+    const studyMinInput = document.getElementById("studyMinInput");
+    const studySecInput = document.getElementById("studySecInput");
+    const breakMinInput = document.getElementById("breakMinInput");
+    const breakSecInput = document.getElementById("breakSecInput");
+    const applyTimerConfigBtn = document.getElementById("applyTimerConfigBtn");
+
+    function formatMinSec(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function describeMinSec(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${mins}m ${String(secs).padStart(2, "0")}s`;
+    }
+
+    function updateTimerUI() {
+      timerDisplayEl.textContent = formatMinSec(timerState.remainingSec);
+
+      const isStudy = timerState.mode === "study";
+      phaseBadgeEl.textContent = isStudy ? "Study Session" : "Break Time";
+      phaseBadgeEl.className = isStudy
+        ? "px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30"
+        : "px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+
+      sessionCounterEl.textContent = `Cycle #${timerState.completedCycles + 1}`;
+      timerSubStatusEl.textContent = `Study ${describeMinSec(timerState.studyTotalSec)} • Break ${describeMinSec(timerState.breakTotalSec)}`;
+
+      const phaseTotal = Math.max(1, isStudy ? timerState.studyTotalSec : timerState.breakTotalSec);
+      const pct = Math.max(0, Math.min(100, (timerState.remainingSec / phaseTotal) * 100));
+      timerProgressBarEl.style.width = `${pct}%`;
+
+      startPauseTimerBtn.textContent = timerState.running ? "⏸ Pause" : "▶ Start";
+      document.title = `${formatMinSec(timerState.remainingSec)} (${isStudy ? "Study" : "Break"}) • Rainy Drive`;
+    }
+
+    function setPhase(newMode, autoStart = false) {
+      timerState.mode = newMode;
+      timerState.remainingSec = newMode === "study" ? timerState.studyTotalSec : timerState.breakTotalSec;
+      timerState.running = autoStart;
+      updateTimerUI();
+    }
+
+    startPauseTimerBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      if (timerState.remainingSec <= 0) {
+        timerState.remainingSec = timerState.mode === "study" ? timerState.studyTotalSec : timerState.breakTotalSec;
+      }
+      timerState.running = !timerState.running;
+      updateTimerUI();
+      showToast(timerState.running ? `${timerState.mode === "study" ? "Study" : "Break"} timer started` : "Timer paused", "⏱️");
+    });
+
+    resetTimerBtn.addEventListener("click", () => {
+      timerState.running = false;
+      timerState.remainingSec = timerState.mode === "study" ? timerState.studyTotalSec : timerState.breakTotalSec;
+      updateTimerUI();
+      showToast("Timer reset", "↺");
+    });
+
+    switchPhaseBtn.addEventListener("click", () => {
+      const nextMode = timerState.mode === "study" ? "break" : "study";
+      setPhase(nextMode, false);
+      showToast(`Switched to ${nextMode === "study" ? "Study Session" : "Break Time"}`, "⇄");
+    });
+
+    toggleTimerConfigBtn.addEventListener("click", () => {
+      timerConfigDrawer.classList.toggle("hidden");
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [sM, sS, bM, bS] = btn.dataset.preset.split(":").map(Number);
+        studyMinInput.value = sM;
+        studySecInput.value = sS;
+        breakMinInput.value = bM;
+        breakSecInput.value = bS;
+      });
+    });
+
+    applyTimerConfigBtn.addEventListener("click", () => {
+      const sMin = Math.max(0, Math.min(300, parseInt(studyMinInput.value, 10) || 0));
+      const sSec = Math.max(0, Math.min(59, parseInt(studySecInput.value, 10) || 0));
+      const bMin = Math.max(0, Math.min(120, parseInt(breakMinInput.value, 10) || 0));
+      const bSec = Math.max(0, Math.min(59, parseInt(breakSecInput.value, 10) || 0));
+
+      const newStudyTotal = sMin * 60 + sSec;
+      const newBreakTotal = bMin * 60 + bSec;
+
+      if (newStudyTotal <= 0 && newBreakTotal <= 0) {
+        showToast("Please enter a duration greater than 00:00", "⚠️");
+        return;
+      }
+
+      timerState.studyTotalSec = Math.max(1, newStudyTotal);
+      timerState.breakTotalSec = Math.max(1, newBreakTotal);
+      timerState.running = false;
+      timerState.remainingSec = timerState.mode === "study" ? timerState.studyTotalSec : timerState.breakTotalSec;
+      studyMinInput.value = Math.floor(timerState.studyTotalSec / 60);
+      studySecInput.value = timerState.studyTotalSec % 60;
+      breakMinInput.value = Math.floor(timerState.breakTotalSec / 60);
+      breakSecInput.value = timerState.breakTotalSec % 60;
+
+      timerConfigDrawer.classList.add("hidden");
+      updateTimerUI();
+      showToast("Study & Break durations updated", "✅");
+    });
+
+    // Tick every second
+    setInterval(() => {
+      if (!timerState.running) return;
+      if (timerState.remainingSec > 1) {
+        timerState.remainingSec -= 1;
+        updateTimerUI();
+      } else {
+        timerState.remainingSec = 0;
+        updateTimerUI();
+        playGentleChime();
+        if (timerState.mode === "study") {
+          showToast("Study session complete! Time for a break.", "☕");
+          setPhase("break", true);
+        } else {
+          timerState.completedCycles += 1;
+          showToast("Break over! Ready for the next study session.", "📚");
+          setPhase("study", true);
+        }
+      }
+    }, 1000);
+
+    // --- 4. PROCEDURAL WEB AUDIO ENGINE (RAIN, WIPERS, STREET, VINTAGE ENGINE, CHIME & CASSETTE EQ) ---
+    const audioEngine = {
+      ctx: null,
+      masterGain: null,
+      quranGain: null,
+      rainGain: null,
+      wiperGain: null,
+      streetGain: null,
+      engineOsc: null,
+      engineSubOsc: null,
+      engineGain: null,
+      tapeLowpass: null,
+      tapeHighpass: null,
+      tapeWarmthEnabled: true,
+      quranSourceConnected: false,
+      initialized: false
+    };
+
+    const volumes = {
+      quran: 0.85,
+      rain: 0.85,
+      wiper: 0.50,
+      street: 0.35
+    };
+
+    function ensureAudioContext() {
+      if (audioEngine.initialized) {
+        if (audioEngine.ctx && audioEngine.ctx.state === "suspended") {
+          audioEngine.ctx.resume().catch(() => {});
+        }
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        audioEngine.ctx = ctx;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.9;
+        masterGain.connect(ctx.destination);
+        audioEngine.masterGain = masterGain;
+
+        // 1. Quran Audio Routing with optional Analog Cassette Tape EQ
+        const audioEl = document.getElementById("quranAudio");
+        const mediaSource = ctx.createMediaElementSource(audioEl);
+
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = "highpass";
+        highpass.frequency.value = 140;
+
+        const lowpass = ctx.createBiquadFilter();
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 3400; // Warm vintage cassette treble roll-off
+
+        const quranGain = ctx.createGain();
+        quranGain.gain.value = volumes.quran;
+
+        mediaSource.connect(highpass);
+        highpass.connect(lowpass);
+        lowpass.connect(quranGain);
+        quranGain.connect(masterGain);
+
+        audioEngine.tapeHighpass = highpass;
+        audioEngine.tapeLowpass = lowpass;
+        audioEngine.quranGain = quranGain;
+        audioEngine.quranSourceConnected = true;
+
+        // 2. Realistic Rain Audio Generator (layered steady rainfall + distant soft patter)
+        const bufferSize = ctx.sampleRate * 4;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          const dropletPatter = Math.pow(Math.abs(white), 14) * 0.12;
+          output[i] = pink + dropletPatter;
+          b6 = white * 0.115926;
+        }
+
+        const rainSource = ctx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const rainLowpass = ctx.createBiquadFilter();
+        rainLowpass.type = "lowpass";
+        rainLowpass.frequency.value = 3900;
+
+        const rainFilter = ctx.createBiquadFilter();
+        rainFilter.type = "bandpass";
+        rainFilter.frequency.value = 1150;
+        rainFilter.Q.value = 0.42;
+
+        const rainGain = ctx.createGain();
+        rainGain.gain.value = volumes.rain * 0.72;
+
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainLowpass);
+        rainLowpass.connect(rainGain);
+        rainGain.connect(masterGain);
+        rainSource.start();
+
+        audioEngine.rainGain = rainGain;
+
+        // 3. Wiper Sound Bus (triggered on each sweep)
+        const wiperGain = ctx.createGain();
+        wiperGain.gain.value = volumes.wiper;
+        wiperGain.connect(masterGain);
+        audioEngine.wiperGain = wiperGain;
+
+        // 4. Street Ambience & Classic Car Engine Hum
+        const streetGain = ctx.createGain();
+        streetGain.gain.value = volumes.street;
+        streetGain.connect(masterGain);
+        audioEngine.streetGain = streetGain;
+
+        const engineOsc = ctx.createOscillator();
+        engineOsc.type = "sawtooth";
+        engineOsc.frequency.value = 54;
+
+        const engineSubOsc = ctx.createOscillator();
+        engineSubOsc.type = "triangle";
+        engineSubOsc.frequency.value = 27;
+
+        const engineFilter = ctx.createBiquadFilter();
+        engineFilter.type = "lowpass";
+        engineFilter.frequency.value = 145;
+
+        const engineGain = ctx.createGain();
+        engineGain.gain.value = 0.08;
+
+        engineOsc.connect(engineFilter);
+        engineSubOsc.connect(engineFilter);
+        engineFilter.connect(engineGain);
+        engineGain.connect(streetGain);
+
+        engineOsc.start();
+        engineSubOsc.start();
+
+        audioEngine.engineOsc = engineOsc;
+        audioEngine.engineSubOsc = engineSubOsc;
+        audioEngine.engineGain = engineGain;
+
+        audioEngine.initialized = true;
+      } catch (err) {
+        // Fallback silently if audio context blocked
+      }
+    }
+
+    function applyTapeEqState() {
+      if (!audioEngine.tapeLowpass || !audioEngine.tapeHighpass) return;
+      if (audioEngine.tapeWarmthEnabled) {
+        audioEngine.tapeHighpass.frequency.value = 150;
+        audioEngine.tapeLowpass.frequency.value = 3200;
+      } else {
+        audioEngine.tapeHighpass.frequency.value = 30;
+        audioEngine.tapeLowpass.frequency.value = 16000;
+      }
+    }
+
+    // Tactile rubber-blade windshield wiper sweep sound
+    function triggerWiperSweepSound(speedRatio = 1) {
+      if (!audioEngine.initialized || !audioEngine.ctx || !audioEngine.wiperGain) return;
+      if (volumes.wiper <= 0.01) return;
+
+      const ctx = audioEngine.ctx;
+      const now = ctx.currentTime;
+      const dur = Math.max(0.14, 0.24 / Math.max(0.6, speedRatio));
+
+      const bufLen = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        const env = Math.sin((i / bufLen) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.35;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(620, now);
+      filter.frequency.exponentialRampToValueAtTime(1180, now + dur * 0.5);
+      filter.frequency.exponentialRampToValueAtTime(540, now + dur);
+      filter.Q.value = 1.6;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.42, now + dur * 0.45);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioEngine.wiperGain);
+      src.start(now);
+    }
+
+    // Gentle bell chime when a study or break session completes
+    function playGentleChime() {
+      ensureAudioContext();
+      if (!audioEngine.ctx || !audioEngine.masterGain) return;
+      const ctx = audioEngine.ctx;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+        gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.16 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.16 + 1.1);
+        osc.connect(gain);
+        gain.connect(audioEngine.masterGain);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 1.15);
+      });
+    }
+
+    // --- 5. CASSETTE QURAN PLAYER LOGIC ---
+    const cassetteState = {
+      reciterIndex: 0,
+      surahIndex: 0,
+      isPlaying: false,
+      usingBackupServer: false
+    };
+
+    const reciterSelect = document.getElementById("reciterSelect");
+    const surahSelect = document.getElementById("surahSelect");
+    const playPauseQuranBtn = document.getElementById("playPauseQuranBtn");
+    const stopQuranBtn = document.getElementById("stopQuranBtn");
+    const prevSurahBtn = document.getElementById("prevSurahBtn");
+    const nextSurahBtn = document.getElementById("nextSurahBtn");
+    const tapeWarmthBtn = document.getElementById("tapeWarmthBtn");
+    const toggleMixerBtn = document.getElementById("toggleMixerBtn");
+    const mixerDrawer = document.getElementById("mixerDrawer");
+    const quranAudio = document.getElementById("quranAudio");
+    const reelLeft = document.getElementById("reelLeft");
+    const reelRight = document.getElementById("reelRight");
+    const tapeLed = document.getElementById("tapeLed");
+    const cassetteLabelReciter = document.getElementById("cassetteLabelReciter");
+    const cassetteStatusText = document.getElementById("cassetteStatusText");
+    const surahClockText = document.getElementById("surahClockText");
+    const audioErrorNote = document.getElementById("audioErrorNote");
+
+    // Populate Surah dropdown
+    SURAHS.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${s.code} • ${s.name}`;
+      surahSelect.appendChild(opt);
+    });
+
+    function getCurrentSurahUrl(useBackup = false) {
+      const reciter = RECITERS[cassetteState.reciterIndex];
+      const surah = SURAHS[cassetteState.surahIndex];
+      const base = useBackup ? reciter.backupServer : reciter.server;
+      return `${base}/${surah.code}.mp3`;
+    }
+
+    function syncCassetteUI() {
+      const reciter = RECITERS[cassetteState.reciterIndex];
+      const surah = SURAHS[cassetteState.surahIndex];
+      cassetteLabelReciter.textContent = reciter.shortLabel;
+      reciterSelect.value = String(cassetteState.reciterIndex);
+      surahSelect.value = String(cassetteState.surahIndex);
+
+      playPauseQuranBtn.textContent = cassetteState.isPlaying ? "⏸ Pause" : "▶ Play";
+      cassetteStatusText.textContent = cassetteState.isPlaying ? "PLAYING" : "PAUSED";
+
+      if (cassetteState.isPlaying) {
+        reelLeft.classList.remove("reel-paused");
+        reelRight.classList.remove("reel-paused");
+        tapeLed.className = "w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]";
+      } else {
+        reelLeft.classList.add("reel-paused");
+        reelRight.classList.add("reel-paused");
+        tapeLed.className = "w-1.5 h-1.5 rounded-full bg-stone-600";
+      }
+
+      audioErrorNote.textContent = `${reciter.name} — Surah ${surah.name}`;
+    }
+
+    function loadAndPlayCassette(shouldPlay = true, useBackup = false) {
+      ensureAudioContext();
+      cassetteState.usingBackupServer = useBackup;
+      const url = getCurrentSurahUrl(useBackup);
+      quranAudio.src = url;
+      quranAudio.load();
+      syncCassetteUI();
+
+      if (shouldPlay) {
+        const playPromise = quranAudio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              cassetteState.isPlaying = true;
+              syncCassetteUI();
+            })
+            .catch(() => {
+              if (!useBackup) {
+                loadAndPlayCassette(true, true);
+              } else {
+                cassetteState.isPlaying = false;
+                syncCassetteUI();
+                audioErrorNote.textContent = "Stream unavailable offline — check connection & tap Play";
+              }
+            });
+        }
+      }
+    }
+
+    quranAudio.addEventListener("error", () => {
+      if (!cassetteState.usingBackupServer && cassetteState.isPlaying) {
+        loadAndPlayCassette(true, true);
+      } else if (cassetteState.isPlaying) {
+        cassetteState.isPlaying = false;
+        syncCassetteUI();
+        audioErrorNote.textContent = "Unable to stream recitation right now";
+      }
+    });
+
+    quranAudio.addEventListener("ended", () => {
+      // Automatically advance to next Surah on the cassette
+      cassetteState.surahIndex = (cassetteState.surahIndex + 1) % SURAHS.length;
+      loadAndPlayCassette(true, false);
+    });
+
+    quranAudio.addEventListener("timeupdate", () => {
+      surahClockText.textContent = formatMinSec(quranAudio.currentTime || 0);
+    });
+
+    playPauseQuranBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      if (!quranAudio.src) {
+        loadAndPlayCassette(true, false);
+        return;
+      }
+      if (quranAudio.paused) {
+        quranAudio.play().then(() => {
+          cassetteState.isPlaying = true;
+          syncCassetteUI();
+        }).catch(() => {
+          loadAndPlayCassette(true, false);
+        });
+      } else {
+        quranAudio.pause();
+        cassetteState.isPlaying = false;
+        syncCassetteUI();
+      }
+    });
+
+    stopQuranBtn.addEventListener("click", () => {
+      quranAudio.pause();
+      try { quranAudio.currentTime = 0; } catch (_) {}
+      cassetteState.isPlaying = false;
+      surahClockText.textContent = "00:00";
+      syncCassetteUI();
+      cassetteStatusText.textContent = "STOPPED";
+    });
+
+    prevSurahBtn.addEventListener("click", () => {
+      cassetteState.surahIndex = (cassetteState.surahIndex - 1 + SURAHS.length) % SURAHS.length;
+      loadAndPlayCassette(cassetteState.isPlaying, false);
+    });
+
+    nextSurahBtn.addEventListener("click", () => {
+      cassetteState.surahIndex = (cassetteState.surahIndex + 1) % SURAHS.length;
+      loadAndPlayCassette(cassetteState.isPlaying, false);
+    });
+
+    reciterSelect.addEventListener("change", () => {
+      cassetteState.reciterIndex = parseInt(reciterSelect.value, 10) || 0;
+      loadAndPlayCassette(cassetteState.isPlaying, false);
+    });
+
+    surahSelect.addEventListener("change", () => {
+      cassetteState.surahIndex = parseInt(surahSelect.value, 10) || 0;
+      loadAndPlayCassette(cassetteState.isPlaying, false);
+    });
+
+    tapeWarmthBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      audioEngine.tapeWarmthEnabled = !audioEngine.tapeWarmthEnabled;
+      applyTapeEqState();
+      tapeWarmthBtn.textContent = audioEngine.tapeWarmthEnabled ? "Tape EQ: ON" : "Tape EQ: OFF";
+      tapeWarmthBtn.className = audioEngine.tapeWarmthEnabled
+        ? "px-2 py-1.5 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/35 hover:bg-amber-500/30 transition cursor-pointer"
+        : "px-2 py-1.5 rounded-lg text-[11px] font-medium bg-stone-800/90 text-stone-400 border border-white/10 hover:bg-stone-700 transition cursor-pointer";
+    });
+
+    toggleMixerBtn.addEventListener("click", () => {
+      mixerDrawer.classList.toggle("hidden");
+    });
+
+    // Volume sliders
+    function bindVolumeSlider(sliderId, labelId, key, scale = 1) {
+      const slider = document.getElementById(sliderId);
+      const label = document.getElementById(labelId);
+      slider.addEventListener("input", () => {
+        ensureAudioContext();
+        const pct = parseInt(slider.value, 10) || 0;
+        label.textContent = `${pct}%`;
+        volumes[key] = (pct / 100) * scale;
+        if (key === "quran" && audioEngine.quranGain) {
+          audioEngine.quranGain.gain.value = volumes.quran;
+        } else if (key === "rain" && audioEngine.rainGain) {
+          audioEngine.rainGain.gain.value = volumes.rain * 0.55;
+        } else if (key === "wiper" && audioEngine.wiperGain) {
+          audioEngine.wiperGain.gain.value = volumes.wiper;
+        } else if (key === "street" && audioEngine.streetGain) {
+          audioEngine.streetGain.gain.value = volumes.street;
+        }
+      });
+    }
+
+    bindVolumeSlider("quranVolSlider", "quranVolVal", "quran", 1);
+    bindVolumeSlider("rainVolSlider", "rainVolVal", "rain", 1);
+    bindVolumeSlider("wiperVolSlider", "wiperVolVal", "wiper", 1);
+    bindVolumeSlider("streetVolSlider", "streetVolVal", "street", 1);
+
+    syncCassetteUI();
+    updateTimerUI();
+
+    // --- 6. WIPER & RAIN CONTROLS ---
+    const wiperState = {
+      mode: "int", // Default to 5-second periodic wiper sweep
+      angle: -1, // -1 (left/parked) to +1 (right)
+      dir: 1,
+      intTimer: 4.95, // Triggers first sweep right away, then every 5 seconds
+      sweeping: false
+    };
+
+    document.querySelectorAll(".wiper-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudioContext();
+        const mode = btn.dataset.wiper;
+        wiperState.mode = mode;
+        if (mode === "int") {
+          wiperState.sweeping = true;
+          wiperState.dir = 1;
+          wiperState.intTimer = 0;
+          triggerWiperSweepSound(0.95);
+        } else if (mode === "low" || mode === "high") {
+          wiperState.sweeping = true;
+        } else {
+          wiperState.sweeping = false;
+        }
+
+        document.querySelectorAll(".wiper-btn").forEach((b) => {
+          const active = b.dataset.wiper === mode;
+          b.className = active
+            ? "wiper-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-stone-950 cursor-pointer"
+            : "wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer";
+        });
+      });
+    });
+
+    const rainIntensitySlider = document.getElementById("rainIntensitySlider");
+    let rainIntensity = 0.85;
+    rainIntensitySlider.value = "85";
+    rainIntensitySlider.addEventListener("input", () => {
+      ensureAudioContext();
+      rainIntensity = (parseInt(rainIntensitySlider.value, 10) || 20) / 100;
+      if (audioEngine.rainGain) {
+        audioEngine.rainGain.gain.value = volumes.rain * (0.3 + rainIntensity * 0.55);
+      }
+    });
+
+    // --- 7. 3D PERSPECTIVE RAINY STREET, TRAFFIC LIGHTS, CORN VENDOR & VINTAGE CAR POV ---
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Camera & 3D projection parameters
+    const CAM_Y = 1.38; // Driver eye height above road surface
+    const HORIZON_RATIO = 0.45;
+
+    function getHorizonY() {
+      return viewH * HORIZON_RATIO;
+    }
+
+    function getFov() {
+      return Math.min(viewW, viewH) * 0.78;
+    }
+
+    /**
+     * Projects world space (x: lateral meters, y: height meters, z: depth meters ahead of car)
+     * into 2D screen coordinates.
+     */
+    function project(x, y, z) {
+      const safeZ = Math.max(0.25, z);
+      const fov = getFov();
+      const scale = fov / safeZ;
+      const sx = viewW * 0.5 + x * scale;
+      const sy = getHorizonY() - (y - CAM_Y) * scale;
+      return { x: sx, y: sy, scale };
+    }
+
+    // Traffic light cycle state
+    // Phases: "green" (14s), "yellow" (3s), "red" (11s)
+    const trafficState = {
+      phase: "green",
+      phaseTimer: 0,
+      signalZ: 92,
+      carSpeed: 9.5, // m/s (~34 km/h)
+      targetSpeed: 9.5
+    };
+
+    // Open, lively Egyptian street shops (all kept open with people inside & clear Arabic signs)
+    const SHOP_SHOPS = [
+      {
+        ar: "مخبز البركة البلدي",
+        en: "AL-BARAKA BAKERY",
+        type: "bakery",
+        signBg: "#78350f",
+        glowColor: "#fbbf24",
+        interiorBg: "#451a03",
+        awningColor: "#b45309",
+        awningStripe: "#fef3c7"
+      },
+      {
+        ar: "صيدلية النيل الحديثة",
+        en: "AL-NILE PHARMACY",
+        type: "pharmacy",
+        signBg: "#064e3b",
+        glowColor: "#34d399",
+        interiorBg: "#ecfdf5",
+        awningColor: "#047857",
+        awningStripe: "#ffffff"
+      },
+      {
+        ar: "بقالة وسوبر ماركت السعادة",
+        en: "AL-SAADA GROCERY",
+        type: "grocery",
+        signBg: "#1e3a8a",
+        glowColor: "#60a5fa",
+        interiorBg: "#172554",
+        awningColor: "#1d4ed8",
+        awningStripe: "#fde047"
+      },
+      {
+        ar: "قهوة الفيشاوي البلدى",
+        en: "EL-FISHAWY AHWA",
+        type: "cafe",
+        signBg: "#451a03",
+        glowColor: "#f59e0b",
+        interiorBg: "#29150b",
+        awningColor: "#7c2d12",
+        awningStripe: "#fed7aa"
+      },
+      {
+        ar: "عصير قصب الكوثر",
+        en: "AL-KAWTHAR SUGARCANE",
+        type: "sugarcane",
+        signBg: "#14532d",
+        glowColor: "#4ade80",
+        interiorBg: "#052e16",
+        awningColor: "#15803d",
+        awningStripe: "#fef08a"
+      },
+      {
+        ar: "مطعم كشري وفول التحرير",
+        en: "AL-TAHRIR KOSHARY & FOUL",
+        type: "restaurant",
+        signBg: "#7f1d1d",
+        glowColor: "#fb923c",
+        interiorBg: "#450a0a",
+        awningColor: "#991b1b",
+        awningStripe: "#fef3c7"
+      }
+    ];
+
+    const FACADE_PALETTES = [
+      { wall: "#332924", trim: "#57463d", windowLit: "#fcd34d", windowDark: "#141822" },
+      { wall: "#28303d", trim: "#435063", windowLit: "#fde68a", windowDark: "#111620" },
+      { wall: "#382c26", trim: "#5c483d", windowLit: "#fbbf24", windowDark: "#16151c" },
+      { wall: "#2a3430", trim: "#465750", windowLit: "#fef08a", windowDark: "#101816" }
+    ];
+
+    // Continuous non-disappearing street buildings
+    const buildings = [];
+    const BUILDING_COUNT = 26;
+    const BUILDING_STEP = 12;
+    for (let i = 0; i < BUILDING_COUNT; i++) {
+      const zPos = i * BUILDING_STEP - 6;
+      buildings.push({
+        z: zPos,
+        depth: 12.15, // Slight overlap prevents any seam gap
+        side: i % 2 === 0 ? -1 : 1,
+        floors: 3 + (i % 3),
+        height: 15 + (i % 3) * 3.6,
+        palette: FACADE_PALETTES[i % FACADE_PALETTES.length],
+        shopLeft: SHOP_SHOPS[i % SHOP_SHOPS.length],
+        shopRight: SHOP_SHOPS[(i + 2) % SHOP_SHOPS.length],
+        seed: i * 19 + 7
+      });
+    }
+
+    // Streetlamps along both curbs
+    const lamps = [];
+    const LAMP_COUNT = 12;
+    const LAMP_STEP = 18;
+    for (let i = 0; i < LAMP_COUNT; i++) {
+      lamps.push({
+        z: i * LAMP_STEP + 4,
+        side: i % 2 === 0 ? -1 : 1
+      });
+    }
+
+    // Pedestrians walking on sidewalks (some holding umbrellas)
+    const pedestrians = [];
+    for (let i = 0; i < 18; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      pedestrians.push({
+        side,
+        xOffset: side * (4.6 + (i % 3) * 0.65),
+        z: 10 + i * 7.5,
+        walkSpeed: (1.05 + (i % 4) * 0.22) * (i % 3 === 0 ? -1 : 1),
+        stridePhase: i * 1.1,
+        hasUmbrella: i % 2 === 0,
+        umbrellaColor: ["#ef4444", "#3b82f6", "#eab308", "#10b981", "#f97316", "#a855f7"][i % 6],
+        coatColor: ["#1e293b", "#44403c", "#1e3a8a", "#3f3f46", "#78350f"][i % 5]
+      });
+    }
+
+    // Grilled Corn (Dora Mashwi / ذرة مشوية) vendor pushing a cart with glowing coals & smoke
+    const cornVendors = [
+      {
+        side: 1,
+        x: 4.35,
+        z: 28,
+        speed: 1.15, // Moving slowly along the street/curb edge
+        stepPhase: 0,
+        smokeTimer: 0
+      },
+      {
+        side: -1,
+        x: -4.45,
+        z: 76,
+        speed: 1.0,
+        stepPhase: 2.2,
+        smokeTimer: 0
+      }
+    ];
+
+    // Rising smoke puffs from grilled corn charcoal grill
+    const smokePuffs = [];
+
+    // Oncoming / street cars with headlights & wet road reflections
+    const streetCars = [
+      { laneX: -1.75, z: 46, speed: 12.5, isOncoming: true, color: "#eab308", isTaxi: true },
+      { laneX: -1.75, z: 98, speed: 14.0, isOncoming: true, color: "#cbd5e1", isTaxi: false },
+      { laneX: 1.85, z: 64, speed: 6.2, isOncoming: false, color: "#991b1b", isTaxi: false }
+    ];
+
+    // Raindrops falling across the scene & droplets clinging to the windshield
+    const rainStreaks = [];
+    for (let i = 0; i < 360; i++) {
+      const layer = i % 3; // 0: far mist, 1: mid rain, 2: close heavy streaks
+      rainStreaks.push({
+        x: Math.random(),
+        y: Math.random(),
+        len: layer === 2 ? 24 + Math.random() * 24 : layer === 1 ? 15 + Math.random() * 14 : 9 + Math.random() * 8,
+        speed: layer === 2 ? 2.1 + Math.random() * 0.7 : layer === 1 ? 1.55 + Math.random() * 0.5 : 1.05 + Math.random() * 0.4,
+        drift: -0.18 - Math.random() * 0.1,
+        width: layer === 2 ? 1.65 : layer === 1 ? 1.15 : 0.75,
+        alpha: 0.25 + Math.random() * 0.35
+      });
+    }
+
+    const windshieldDrops = [];
+    for (let i = 0; i < 160; i++) {
+      windshieldDrops.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.5 + Math.random() * 3.2,
+        age: Math.random() * 5,
+        dripSpeed: 0.02 + Math.random() * 0.045,
+        trailLen: 4 + Math.random() * 14
+      });
+    }
+
+    // Splash rings on wet ground where rain hits
+    const groundSplashes = [];
+    for (let i = 0; i < 45; i++) {
+      groundSplashes.push({
+        x: (Math.random() - 0.5) * 9.5,
+        z: 3 + Math.random() * 65,
+        age: Math.random(),
+        maxAge: 0.35 + Math.random() * 0.35
+      });
+    }
+
+    // Puddle ripples on wet asphalt
+    const ripples = [];
+    for (let i = 0; i < 24; i++) {
+      ripples.push({
+        x: (Math.random() - 0.5) * 7.5,
+        z: 5 + Math.random() * 75,
+        radius: Math.random() * 0.6,
+        maxRadius: 0.45 + Math.random() * 0.55,
+        alpha: 0.45
+      });
+    }
+
+    // --- 8. SIMULATION UPDATE LOOP ---
+    function updateSimulation(dt) {
+      // 1. Traffic Light Cycle
+      trafficState.phaseTimer += dt;
+      if (trafficState.phase === "green" && trafficState.phaseTimer >= 14) {
+        trafficState.phase = "yellow";
+        trafficState.phaseTimer = 0;
+      } else if (trafficState.phase === "yellow" && trafficState.phaseTimer >= 3) {
+        trafficState.phase = "red";
+        trafficState.phaseTimer = 0;
+      } else if (trafficState.phase === "red" && trafficState.phaseTimer >= 11) {
+        trafficState.phase = "green";
+        trafficState.phaseTimer = 0;
+      }
+
+      // Move traffic signal closer; brake smoothly when red/yellow is ahead
+      trafficState.signalZ -= trafficState.carSpeed * dt;
+      if (trafficState.signalZ < -4) {
+        trafficState.signalZ = 105;
+      }
+
+      const stoppingForLight =
+        (trafficState.phase === "red" && trafficState.signalZ > 6 && trafficState.signalZ < 34) ||
+        (trafficState.phase === "yellow" && trafficState.signalZ > 10 && trafficState.signalZ < 24);
+
+      trafficState.targetSpeed = stoppingForLight ? 0 : 9.6;
+      const accel = stoppingForLight ? 6.5 : 4.2;
+      if (trafficState.carSpeed < trafficState.targetSpeed) {
+        trafficState.carSpeed = Math.min(trafficState.targetSpeed, trafficState.carSpeed + accel * dt);
+      } else if (trafficState.carSpeed > trafficState.targetSpeed) {
+        trafficState.carSpeed = Math.max(trafficState.targetSpeed, trafficState.carSpeed - accel * dt);
+      }
+
+      // Adjust vintage engine pitch smoothly with speed
+      if (audioEngine.initialized && audioEngine.engineOsc && audioEngine.engineSubOsc && audioEngine.engineGain) {
+        const speedNorm = trafficState.carSpeed / 10;
+        audioEngine.engineOsc.frequency.setTargetAtTime(48 + speedNorm * 28, audioEngine.ctx.currentTime, 0.1);
+        audioEngine.engineSubOsc.frequency.setTargetAtTime(24 + speedNorm * 14, audioEngine.ctx.currentTime, 0.1);
+        audioEngine.engineGain.gain.setTargetAtTime(0.05 + speedNorm * 0.06, audioEngine.ctx.currentTime, 0.1);
+      }
+
+      // 2. Continuous Buildings Recycling (never disappear prematurely)
+      const totalBuildingSpan = BUILDING_COUNT * BUILDING_STEP;
+      for (const b of buildings) {
+        b.z -= trafficState.carSpeed * dt;
+        if (b.z + b.depth < -12) {
+          b.z += totalBuildingSpan;
+          b.shopLeft = SHOP_SHOPS[Math.floor(Math.random() * SHOP_SHOPS.length)];
+          b.shopRight = SHOP_SHOPS[Math.floor(Math.random() * SHOP_SHOPS.length)];
+        }
+      }
+
+      // 3. Streetlamps Recycling
+      const totalLampSpan = LAMP_COUNT * LAMP_STEP;
+      for (const l of lamps) {
+        l.z -= trafficState.carSpeed * dt;
+        if (l.z < -8) {
+          l.z += totalLampSpan;
+        }
+      }
+
+      // 4. Pedestrians Movement relative to car & walking stride
+      for (const p of pedestrians) {
+        p.z += (p.walkSpeed - trafficState.carSpeed) * dt;
+        p.stridePhase += dt * (Math.abs(p.walkSpeed) * 5.2);
+        if (p.z < 1.5) {
+          p.z = 88 + Math.random() * 16;
+        } else if (p.z > 106) {
+          p.z = 12 + Math.random() * 10;
+        }
+      }
+
+      // 5. Grilled Corn Vendors Movement & Rising Charcoal Smoke
+      for (const v of cornVendors) {
+        v.z += (v.speed - trafficState.carSpeed) * dt;
+        v.stepPhase += dt * 4.5;
+        v.smokeTimer += dt;
+        if (v.z < 2.2) {
+          v.z = 86 + Math.random() * 14;
+        } else if (v.z > 105) {
+          v.z = 16 + Math.random() * 12;
+        }
+
+        if (v.smokeTimer > 0.22 && v.z > 2 && v.z < 85) {
+          v.smokeTimer = 0;
+          smokePuffs.push({
+            x: v.x,
+            y: 1.05,
+            z: v.z,
+            radius: 0.14,
+            alpha: 0.65
+          });
+        }
+      }
+
+      // Update smoke puffs rising and drifting
+      for (let i = smokePuffs.length - 1; i >= 0; i--) {
+        const sp = smokePuffs[i];
+        sp.y += 0.85 * dt;
+        sp.x -= 0.22 * dt;
+        sp.z -= trafficState.carSpeed * dt;
+        sp.radius += 0.24 * dt;
+        sp.alpha -= 0.28 * dt;
+        if (sp.alpha <= 0.02 || sp.z < 1.5) {
+          smokePuffs.splice(i, 1);
+        }
+      }
+
+      // 6. Street Cars Movement
+      for (const c of streetCars) {
+        if (c.isOncoming) {
+          c.z -= (c.speed + trafficState.carSpeed) * dt;
+          if (c.z < -6) {
+            c.z = 95 + Math.random() * 30;
+          }
+        } else {
+          c.z += (c.speed - trafficState.carSpeed) * dt;
+          if (c.z < 4) {
+            c.z = 85 + Math.random() * 25;
+          } else if (c.z > 115) {
+            c.z = 16 + Math.random() * 12;
+          }
+        }
+      }
+
+      // 7. Puddle Ripples & Ground Rain Splashes
+      for (const r of ripples) {
+        r.z -= trafficState.carSpeed * dt;
+        r.radius += 0.65 * dt;
+        r.alpha = Math.max(0, 0.42 * (1 - r.radius / r.maxRadius));
+        if (r.radius >= r.maxRadius) {
+          r.radius = 0.04;
+          r.alpha = 0.42;
+        }
+        if (r.z < 2.0) {
+          r.z = 75 + Math.random() * 15;
+        }
+      }
+
+      for (const sp of groundSplashes) {
+        sp.z -= trafficState.carSpeed * dt;
+        sp.age += dt * (0.6 + rainIntensity * 1.1);
+        if (sp.age >= sp.maxAge || sp.z < 2.0) {
+          sp.age = 0;
+          sp.x = (Math.random() - 0.5) * 9.5;
+          sp.z = sp.z < 2.0 ? 12 + Math.random() * 55 : 3 + Math.random() * 65;
+        }
+      }
+
+      // 8. Rain Streaks
+      const activeRainCount = Math.floor(110 + rainIntensity * 250);
+      for (let i = 0; i < rainStreaks.length; i++) {
+        const s = rainStreaks[i];
+        s.y += s.speed * (0.75 + rainIntensity * 0.65) * dt;
+        s.x += s.drift * dt;
+        if (s.y > 1.05 || s.x < -0.12 || s.x > 1.12) {
+          s.y = -0.05;
+          s.x = Math.random() * 1.18;
+        }
+        if (i >= activeRainCount) s.alpha = 0;
+        else s.alpha = (0.2 + Math.random() * 0.36) * (0.5 + rainIntensity * 0.6);
+      }
+
+      // 9. Windshield Wipers (5-second cycle in 'int' mode) & Droplet Clearing
+      let sweepSpeed = 0;
+      if (wiperState.mode === "low") sweepSpeed = 1.65;
+      else if (wiperState.mode === "high") sweepSpeed = 3.1;
+      else if (wiperState.mode === "int") {
+        if (wiperState.sweeping) {
+          sweepSpeed = 1.75;
+        } else {
+          wiperState.intTimer += dt;
+          if (wiperState.intTimer >= 5.0) {
+            wiperState.intTimer = 0;
+            wiperState.sweeping = true;
+            wiperState.dir = 1;
+            triggerWiperSweepSound(0.95);
+          }
+        }
+      }
+
+      if (sweepSpeed > 0) {
+        const prevAngle = wiperState.angle;
+        wiperState.angle += wiperState.dir * sweepSpeed * dt;
+        if (wiperState.angle >= 1) {
+          wiperState.angle = 1;
+          wiperState.dir = -1;
+          triggerWiperSweepSound(sweepSpeed / 1.65);
+        } else if (wiperState.angle <= -1) {
+          wiperState.angle = -1;
+          wiperState.dir = 1;
+          if (wiperState.mode === "int") {
+            wiperState.sweeping = false;
+          } else {
+            triggerWiperSweepSound(sweepSpeed / 1.65);
+          }
+        }
+
+        // Clear raindrops along large wiper arc
+        const wiperNorm = (wiperState.angle + 1) * 0.5;
+        const prevNorm = (prevAngle + 1) * 0.5;
+        const minN = Math.min(wiperNorm, prevNorm) - 0.14;
+        const maxN = Math.max(wiperNorm, prevNorm) + 0.14;
+        for (const d of windshieldDrops) {
+          if (d.x >= minN && d.x <= maxN && d.y > 0.08 && d.y < 0.96) {
+            d.age = 0;
+            d.x = Math.random();
+            d.y = 0.08 + Math.random() * 0.72;
+          }
+        }
+      } else if (wiperState.mode === "off") {
+        wiperState.angle += (-1 - wiperState.angle) * Math.min(1, dt * 6);
+      }
+
+      // Accumulate fresh rain droplets on windshield
+      for (const d of windshieldDrops) {
+        d.age += dt * (0.45 + rainIntensity * 1.6);
+        d.y += d.dripSpeed * (0.45 + rainIntensity * 1.2) * dt;
+        if (d.y > 0.96) {
+          d.y = 0.08 + Math.random() * 0.25;
+          d.x = Math.random();
+          d.age = 0;
+        }
+      }
+    }
+
+    // --- 9. RENDERING FUNCTIONS ---
+    function drawNightSkyAndCitySilhouette() {
+      const horizonY = getHorizonY();
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, "#05070d");
+      skyGrad.addColorStop(0.55, "#0d1322");
+      skyGrad.addColorStop(1, "#1c1926");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, horizonY + 2);
+
+      // Soft rain-diffused cloud glow & distant minarets / skyline
+      const glowGrad = ctx.createRadialGradient(viewW * 0.5, horizonY * 0.85, 10, viewW * 0.5, horizonY * 0.85, viewW * 0.55);
+      glowGrad.addColorStop(0, "rgba(245, 158, 11, 0.11)");
+      glowGrad.addColorStop(1, "rgba(13, 19, 34, 0)");
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, 0, viewW, horizonY);
+
+      // Distant city silhouette along horizon
+      ctx.fillStyle = "#090d16";
+      const segW = 48;
+      for (let x = 0; x < viewW + segW; x += segW) {
+        const idx = Math.floor(x / segW);
+        const bh = 18 + ((idx * 37) % 44);
+        ctx.fillRect(x, horizonY - bh, segW - 2, bh);
+
+        // Occasional minaret silhouette
+        if (idx % 7 === 3) {
+          ctx.fillRect(x + segW * 0.4, horizonY - bh - 26, 6, 26);
+          ctx.beginPath();
+          ctx.arc(x + segW * 0.4 + 3, horizonY - bh - 26, 4, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawWetStreetAndSidewalks() {
+      const horizonY = getHorizonY();
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+      roadGrad.addColorStop(0, "#12151e");
+      roadGrad.addColorStop(0.35, "#0d1017");
+      roadGrad.addColorStop(1, "#07090d");
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
+
+      // Left & Right Stone Sidewalks
+      const pFarL = project(-6.8, 0.16, 110);
+      const pNearL = project(-6.8, 0.16, 0.4);
+      const pFarCurbL = project(-4.1, 0.16, 110);
+      const pNearCurbL = project(-4.1, 0.16, 0.4);
+
+      ctx.fillStyle = "#1d2029";
+      ctx.beginPath();
+      ctx.moveTo(pFarL.x, pFarL.y);
+      ctx.lineTo(pFarCurbL.x, pFarCurbL.y);
+      ctx.lineTo(pNearCurbL.x, pNearCurbL.y);
+      ctx.lineTo(pNearL.x, pNearL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      const pFarR = project(6.8, 0.16, 110);
+      const pNearR = project(6.8, 0.16, 0.4);
+      const pFarCurbR = project(4.1, 0.16, 110);
+      const pNearCurbR = project(4.1, 0.16, 0.4);
+
+      ctx.beginPath();
+      ctx.moveTo(pFarCurbR.x, pFarCurbR.y);
+      ctx.lineTo(pFarR.x, pFarR.y);
+      ctx.lineTo(pNearR.x, pNearR.y);
+      ctx.lineTo(pNearCurbR.x, pNearCurbR.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Painted black & yellow curb accents
+      [pNearCurbL, pNearCurbR].forEach((nearP, sideIdx) => {
+        const farP = sideIdx === 0 ? pFarCurbL : pFarCurbR;
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.42)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(farP.x, farP.y);
+        ctx.lineTo(nearP.x, nearP.y);
+        ctx.stroke();
+      });
+
+      // Center dashed lane divider scrolling with car speed
+      const dashSpacing = 7.5;
+      const offset = (performance.now() * 0.001 * trafficState.carSpeed) % dashSpacing;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      for (let z = 3 + dashSpacing - offset; z < 95; z += dashSpacing) {
+        const p1 = project(0, 0.01, z);
+        const p2 = project(0, 0.01, z + 3.2);
+        ctx.lineWidth = Math.max(1.2, p1.scale * 0.11);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Car headlight beams & wet asphalt sheen
+      const beamGrad = ctx.createLinearGradient(viewW * 0.5, viewH, viewW * 0.5, horizonY + 12);
+      beamGrad.addColorStop(0, "rgba(255, 241, 196, 0.16)");
+      beamGrad.addColorStop(0.55, "rgba(255, 224, 150, 0.06)");
+      beamGrad.addColorStop(1, "rgba(255, 224, 150, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(viewW * 0.12, viewH);
+      ctx.lineTo(viewW * 0.88, viewH);
+      ctx.lineTo(viewW * 0.64, horizonY + 14);
+      ctx.lineTo(viewW * 0.36, horizonY + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Puddle ripples
+      for (const r of ripples) {
+        if (r.z < 2.2) continue;
+        const p = project(r.x, 0.01, r.z);
+        const rx = r.radius * p.scale;
+        const ry = rx * 0.24;
+        if (rx > 2) {
+          ctx.strokeStyle = `rgba(186, 230, 253, ${r.alpha * 0.55})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawBuilding(b) {
+      const wallX = b.side * 6.8;
+      const zFront = Math.max(0.5, b.z);
+      const zBack = b.z + b.depth;
+      if (zBack <= 0.7) return;
+
+      const groundY = 0.16;
+      const topY = groundY + b.height;
+
+      const pFL = project(wallX, groundY, zFront);
+      const pFR = project(wallX, groundY, zBack);
+      const pTL = project(wallX, topY, zFront);
+      const pTR = project(wallX, topY, zBack);
+
+      // Main building wall quad
+      ctx.fillStyle = b.palette.wall;
+      ctx.beginPath();
+      ctx.moveTo(pFL.x, pFL.y);
+      ctx.lineTo(pFR.x, pFR.y);
+      ctx.lineTo(pTR.x, pTR.y);
+      ctx.lineTo(pTL.x, pTL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Upper story windows & warm interior lights
+      const floorCount = b.floors;
+      for (let f = 1; f < floorCount; f++) {
+        const v0 = f / floorCount + 0.05;
+        const v1 = (f + 1) / floorCount - 0.06;
+        const y0 = groundY + (topY - groundY) * v0;
+        const y1 = groundY + (topY - groundY) * v1;
+
+        for (let w = 0; w < 2; w++) {
+          const u0 = 0.14 + w * 0.46;
+          const u1 = u0 + 0.26;
+          const zw1 = zFront + (zBack - zFront) * u0;
+          const zw2 = zFront + (zBack - zFront) * u1;
+
+          const wBL = project(wallX, y0, zw1);
+          const wBR = project(wallX, y0, zw2);
+          const wTL = project(wallX, y1, zw1);
+          const wTR = project(wallX, y1, zw2);
+
+          const lit = ((b.seed + f * 5 + w * 3) % 3) !== 0;
+          ctx.fillStyle = lit ? b.palette.windowLit : b.palette.windowDark;
+          ctx.globalAlpha = lit ? 0.82 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(wBL.x, wBL.y);
+          ctx.lineTo(wBR.x, wBR.y);
+          ctx.lineTo(wTR.x, wTR.y);
+          ctx.lineTo(wTL.x, wTL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Ground-floor open storefronts with visible people inside & clear Arabic shop signs
+      const shopTopV = 1 / floorCount;
+      drawOpenStorefront(b, b.shopLeft, 0.04, 0.48, shopTopV, wallX, zFront, zBack, groundY, topY);
+      drawOpenStorefront(b, b.shopRight, 0.52, 0.96, shopTopV, wallX, zFront, zBack, groundY, topY);
+    }
+
+    function drawOpenStorefront(b, shop, uStart, uEnd, shopTopV, wallX, zFront, zBack, groundY, topY) {
+      const z1 = zFront + (zBack - zFront) * uStart;
+      const z2 = zFront + (zBack - zFront) * uEnd;
+      const shopCeilingY = groundY + (topY - groundY) * shopTopV;
+      const signBottomY = shopCeilingY - 0.85;
+
+      const pBL = project(wallX, groundY, z1);
+      const pBR = project(wallX, groundY, z2);
+      const pSignBL = project(wallX, signBottomY, z1);
+      const pSignBR = project(wallX, signBottomY, z2);
+      const pTopL = project(wallX, shopCeilingY, z1);
+      const pTopR = project(wallX, shopCeilingY, z2);
+
+      const s = pBL.scale;
+      if (s < 1.1) return;
+
+      // 1. Wide-Open Brightly Lit Shop Interior
+      ctx.fillStyle = shop.interiorBg;
+      ctx.beginPath();
+      ctx.moveTo(pBL.x, pBL.y);
+      ctx.lineTo(pBR.x, pBR.y);
+      ctx.lineTo(pSignBR.x, pSignBR.y);
+      ctx.lineTo(pSignBL.x, pSignBL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm interior glow
+      const midX = (pBL.x + pBR.x) * 0.5;
+      const midTopY = (pSignBL.y + pSignBR.y) * 0.5;
+      const midBotY = (pBL.y + pBR.y) * 0.5;
+      const glow = ctx.createLinearGradient(midX, midTopY, midX, midBotY);
+      glow.addColorStop(0, shop.glowColor + "cc");
+      glow.addColorStop(1, "rgba(255, 220, 160, 0.2)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.moveTo(pBL.x, pBL.y);
+      ctx.lineTo(pBR.x, pBR.y);
+      ctx.lineTo(pSignBR.x, pSignBR.y);
+      ctx.lineTo(pSignBL.x, pSignBL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. People Inside the Open Shops (Shopkeeper & Customers)
+      if (s > 2.4) {
+        const count = 2;
+        for (let pi = 0; pi < count; pi++) {
+          const pz = z1 + (z2 - z1) * (0.28 + pi * 0.42);
+          const pg = project(wallX, groundY + 0.04, pz);
+          const ps = pg.scale;
+          const h = ps * 1.55;
+          const w = ps * 0.42;
+          const bob = Math.sin(performance.now() * 0.003 + b.seed + pi * 2) * (ps * 0.03);
+
+          ctx.fillStyle = pi === 0 ? "#fef3c7" : "#bae6fd";
+          ctx.fillRect(pg.x - w * 0.5, pg.y - h * 0.78 + bob, w, h * 0.46);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(pg.x - w * 0.4, pg.y - h * 0.32 + bob, w * 0.8, h * 0.32);
+
+          ctx.fillStyle = "#d99b72";
+          ctx.beginPath();
+          ctx.arc(pg.x, pg.y - h * 0.87 + bob, Math.max(1.5, ps * 0.14), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Counter bar inside open shop
+        const cntL = project(wallX, groundY + 0.82, z1 + (z2 - z1) * 0.1);
+        const cntR = project(wallX, groundY + 0.82, z1 + (z2 - z1) * 0.9);
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.75)";
+        ctx.lineWidth = Math.max(2, s * 0.1);
+        ctx.beginPath();
+        ctx.moveTo(cntL.x, cntL.y);
+        ctx.lineTo(cntR.x, cntR.y);
+        ctx.stroke();
+      }
+
+      // 3. Crisp Perspective Illuminated Arabic Shop Signboard
+      ctx.fillStyle = shop.signBg;
+      ctx.beginPath();
+      ctx.moveTo(pSignBL.x, pSignBL.y);
+      ctx.lineTo(pSignBR.x, pSignBR.y);
+      ctx.lineTo(pTopR.x, pTopR.y);
+      ctx.lineTo(pTopL.x, pTopL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = shop.glowColor;
+      ctx.lineWidth = Math.max(1.2, s * 0.04);
+      ctx.stroke();
+
+      const signW = Math.abs(pSignBR.x - pSignBL.x);
+      const signH = Math.abs(pSignBL.y - pTopL.y);
+      const signCx = (pSignBL.x + pSignBR.x) * 0.5;
+      const signCy = (pSignBL.y + pTopL.y) * 0.5;
+
+      if (signW > 16 && signH > 6) {
+        ctx.save();
+        const dx = pSignBR.x - pSignBL.x;
+        const dy = pSignBR.y - pSignBL.y;
+        const skewY = dx !== 0 ? dy / dx : 0;
+        ctx.translate(signCx, signCy);
+        ctx.transform(1, skewY, 0, 1, 0, 0);
+
+        const fontSize = Math.max(9, Math.min(20, signH * 0.56));
+        ctx.font = `bold ${fontSize}px "Amiri", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.88)";
+        ctx.lineWidth = Math.max(2, fontSize * 0.16);
+        ctx.strokeText(shop.ar, 0, 0, signW * 0.92);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(shop.ar, 0, 0, signW * 0.92);
+        ctx.restore();
+      }
+
+      // 4. Striped Awning & Wet Road Reflection
+      if (s > 3.2) {
+        const awnOutX = wallX - b.side * 1.05;
+        const awnY = signBottomY - 0.28;
+        const aOut1 = project(awnOutX, awnY, z1);
+        const aOut2 = project(awnOutX, awnY, z2);
+
+        ctx.fillStyle = shop.awningColor;
+        ctx.beginPath();
+        ctx.moveTo(pSignBL.x, pSignBL.y);
+        ctx.lineTo(pSignBR.x, pSignBR.y);
+        ctx.lineTo(aOut2.x, aOut2.y);
+        ctx.lineTo(aOut1.x, aOut1.y);
+        ctx.closePath();
+        ctx.fill();
+
+        const refl = project(wallX - b.side * 2.4, 0.01, (z1 + z2) * 0.5);
+        const reflW = Math.max(6, signW * 0.65);
+        const reflH = Math.max(16, s * 3.2);
+        const rGrad = ctx.createLinearGradient(refl.x, refl.y, refl.x, refl.y + reflH);
+        rGrad.addColorStop(0, shop.glowColor + "66");
+        rGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rGrad;
+        ctx.fillRect(refl.x - reflW * 0.5, refl.y, reflW, reflH);
+      }
+    }
+
+    function drawStreetLamp(lamp) {
+      if (lamp.z < 1.2) return;
+      const xBase = lamp.side * 4.35;
+      const pBase = project(xBase, 0.16, lamp.z);
+      const pTop = project(xBase, 5.4, lamp.z);
+      const pArm = project(xBase - lamp.side * 1.1, 5.2, lamp.z);
+
+      ctx.strokeStyle = "#27272a";
+      ctx.lineWidth = Math.max(1.5, pBase.scale * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(pBase.x, pBase.y);
+      ctx.lineTo(pTop.x, pTop.y);
+      ctx.lineTo(pArm.x, pArm.y);
+      ctx.stroke();
+
+      const glowR = Math.max(6, pArm.scale * 1.4);
+      const lGrad = ctx.createRadialGradient(pArm.x, pArm.y, 1, pArm.x, pArm.y, glowR);
+      lGrad.addColorStop(0, "rgba(254, 243, 199, 0.95)");
+      lGrad.addColorStop(0.35, "rgba(251, 191, 36, 0.35)");
+      lGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.arc(pArm.x, pArm.y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawTrafficLight() {
+      const z = trafficState.signalZ;
+      if (z < 2.5) return;
+      const postX = 4.25;
+      const pBase = project(postX, 0.16, z);
+      const pHead = project(postX - 0.8, 4.6, z);
+      const s = pHead.scale;
+
+      ctx.strokeStyle = "#3f3f46";
+      ctx.lineWidth = Math.max(2, s * 0.1);
+      ctx.beginPath();
+      ctx.moveTo(pBase.x, pBase.y);
+      ctx.lineTo(pHead.x, pHead.y);
+      ctx.stroke();
+
+      const boxW = Math.max(8, s * 0.42);
+      const boxH = Math.max(20, s * 1.15);
+      ctx.fillStyle = "#18181b";
+      ctx.strokeStyle = "#52525b";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(pHead.x - boxW * 0.5, pHead.y - boxH * 0.5, boxW, boxH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      const lights = [
+        { color: "#ef4444", active: trafficState.phase === "red", dy: -0.32 },
+        { color: "#f59e0b", active: trafficState.phase === "yellow", dy: 0 },
+        { color: "#22c55e", active: trafficState.phase === "green", dy: 0.32 }
+      ];
+
+      lights.forEach((lt) => {
+        const r = Math.max(2.2, boxW * 0.24);
+        const ly = pHead.y + boxH * lt.dy;
+        ctx.fillStyle = lt.active ? lt.color : "rgba(255,255,255,0.1)";
+        if (lt.active) {
+          ctx.shadowColor = lt.color;
+          ctx.shadowBlur = 12;
+        }
+        ctx.beginPath();
+        ctx.arc(pHead.x, ly, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+    }
+
+    function drawPedestrian(p) {
+      if (p.z < 2.2) return;
+      const foot = project(p.xOffset, 0.16, p.z);
+      const s = foot.scale;
+      if (s < 1.2) return;
+
+      const h = s * 1.65;
+      const swing = Math.sin(p.stridePhase) * (s * 0.18);
+
+      // Legs
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = Math.max(1.8, s * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(foot.x, foot.y - h * 0.42);
+      ctx.lineTo(foot.x + swing, foot.y);
+      ctx.moveTo(foot.x, foot.y - h * 0.42);
+      ctx.lineTo(foot.x - swing, foot.y);
+      ctx.stroke();
+
+      // Torso / Coat
+      ctx.fillStyle = p.coatColor;
+      ctx.fillRect(foot.x - s * 0.22, foot.y - h * 0.78, s * 0.44, h * 0.4);
+
+      // Head
+      ctx.fillStyle = "#e5b899";
+      ctx.beginPath();
+      ctx.arc(foot.x, foot.y - h * 0.87, Math.max(1.8, s * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Umbrella if holding one
+      if (p.hasUmbrella) {
+        const umbY = foot.y - h * 1.12;
+        const umbW = Math.max(5, s * 0.65);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = Math.max(1, s * 0.04);
+        ctx.beginPath();
+        ctx.moveTo(foot.x, foot.y - h * 0.82);
+        ctx.lineTo(foot.x, umbY);
+        ctx.stroke();
+
+        ctx.fillStyle = p.umbrellaColor;
+        ctx.beginPath();
+        ctx.arc(foot.x, umbY, umbW, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawRipplesAndSplashes() {
+      // Puddle ripples & realistic rain splashes on wet street/sidewalks
+      for (const r of ripples) {
+        if (r.z < 2.2) continue;
+        const p = project(r.x, 0.01, r.z);
+        const rx = r.radius * p.scale;
+        const ry = rx * 0.24;
+        if (rx > 2) {
+          ctx.strokeStyle = `rgba(186, 230, 253, ${r.alpha * 0.55})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      const splashCount = Math.floor(12 + rainIntensity * 33);
+      for (let i = 0; i < splashCount; i++) {
+        const sp = groundSplashes[i];
+        if (!sp || sp.z < 2.2) continue;
+        const progress = sp.age / sp.maxAge;
+        const p = project(sp.x, 0.01, sp.z);
+        const sr = Math.max(1.5, progress * 0.28 * p.scale);
+        const alpha = (1 - progress) * (0.28 + rainIntensity * 0.35);
+        ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, sr, sr * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function drawCornVendor(v) {
+      if (v.z < 2.5) return;
+      const base = project(v.x, 0.16, v.z);
+      const s = base.scale;
+      if (s < 1.4) return;
+
+      const cartW = s * 1.15;
+      const cartH = s * 0.85;
+      const cartY = base.y - cartH;
+
+      // Vendor walking behind cart
+      const vX = base.x + (v.side > 0 ? s * 0.55 : -s * 0.55);
+      const vH = s * 1.62;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(vX - s * 0.22, base.y - vH * 0.78, s * 0.44, vH * 0.45);
+      ctx.fillStyle = "#e2a982";
+      ctx.beginPath();
+      ctx.arc(vX, base.y - vH * 0.88, Math.max(2, s * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pushcart body
+      ctx.fillStyle = "#7c2d12";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = Math.max(1, s * 0.04);
+      ctx.beginPath();
+      ctx.roundRect(base.x - cartW * 0.5, cartY, cartW, cartH * 0.68, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing charcoal grill & roasted corn cobs on top of cart
+      const emberPulse = 0.75 + Math.sin(performance.now() * 0.012) * 0.25;
+      ctx.fillStyle = `rgba(251, 146, 60, ${emberPulse})`;
+      ctx.fillRect(base.x - cartW * 0.36, cartY - s * 0.1, cartW * 0.72, Math.max(2.5, s * 0.12));
+
+      // Golden corn cobs
+      ctx.fillStyle = "#facc15";
+      for (let c = -1; c <= 1; c++) {
+        ctx.fillRect(base.x + c * s * 0.24 - s * 0.05, cartY - s * 0.2, Math.max(2.5, s * 0.1), Math.max(3, s * 0.14));
+      }
+
+      // Cart wheel
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = Math.max(1.5, s * 0.06);
+      ctx.beginPath();
+      ctx.arc(base.x, base.y - s * 0.18, Math.max(3, s * 0.18), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function drawStreetCar(car) {
+      if (car.z < 3.5) return;
+      const p = project(car.laneX, 0.16, car.z);
+      const s = p.scale;
+      if (s < 1.5) return;
+
+      const w = s * 1.65;
+      const h = s * 1.22;
+      const x = p.x - w * 0.5;
+      const y = p.y - h;
+
+      // Car body silhouette
+      ctx.fillStyle = car.isOncoming ? "#1e293b" : "#27272a";
+      ctx.beginPath();
+      ctx.roundRect(x, y + h * 0.25, w, h * 0.75, 5);
+      ctx.fill();
+
+      // Cabin roof
+      ctx.fillStyle = car.color;
+      ctx.beginPath();
+      ctx.roundRect(x + w * 0.16, y, w * 0.68, h * 0.34, 4);
+      ctx.fill();
+
+      if (car.isOncoming) {
+        // Bright headlights & wet road reflection
+        const hlY = y + h * 0.76;
+        const hlR = Math.max(4, s * 0.26);
+        [x + w * 0.2, x + w * 0.8].forEach((hx) => {
+          const g = ctx.createRadialGradient(hx, hlY, 1, hx, hlY, hlR * 2.4);
+          g.addColorStop(0, "rgba(255, 251, 235, 0.95)");
+          g.addColorStop(0.4, "rgba(253, 224, 71, 0.45)");
+          g.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(hx, hlY, hlR * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // Red tail lights
+        const tlY = y + h * 0.72;
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(x + w * 0.14, tlY, Math.max(3, w * 0.16), Math.max(2.5, h * 0.1));
+        ctx.fillRect(x + w * 0.7, tlY, Math.max(3, w * 0.16), Math.max(2.5, h * 0.1));
+      }
+    }
+
+    function drawSmokePuffs() {
+      for (const sp of smokePuffs) {
+        const p = project(sp.x, sp.y, sp.z);
+        const r = Math.max(3, sp.radius * p.scale);
+        ctx.fillStyle = `rgba(214, 211, 209, ${sp.alpha * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRainStreaks() {
+      ctx.lineCap = "round";
+      for (const s of rainStreaks) {
+        if (s.alpha <= 0.01) continue;
+        const sx = s.x * viewW;
+        const sy = s.y * viewH;
+        const ex = sx + s.drift * s.len * 3.8;
+        const ey = sy + s.len;
+        const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+        grad.addColorStop(0, "rgba(186, 230, 253, 0)");
+        grad.addColorStop(1, `rgba(204, 236, 255, ${s.alpha})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = s.width || 1.15;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+    }
+
+    function drawVintageCarPOVAndWipers() {
+      // No visible car interior, dashboard, or steering wheel — pure open rainy street view with large windshield wipers
+      const wiperPivotY = viewH - 28;
+      const pivots = [viewW * 0.28, viewW * 0.72];
+      const bladeLen = Math.min(viewW * 0.42, viewH * 0.62);
+      const sweepRad = wiperState.angle * 1.08 - 0.32;
+
+      // Windshield droplets with subtle downward run trails
+      for (const d of windshieldDrops) {
+        const dx = d.x * viewW;
+        const dy = d.y * viewH;
+        const alpha = Math.min(0.55, 0.14 + rainIntensity * 0.4);
+
+        ctx.strokeStyle = `rgba(210, 238, 255, ${alpha * 0.55})`;
+        ctx.lineWidth = Math.max(0.8, d.r * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - d.trailLen);
+        ctx.lineTo(dx, dy);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.r * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Large Dual Windshield Wipers sweeping cleanly across the view
+      pivots.forEach((px) => {
+        const tipX = px + Math.sin(sweepRad) * bladeLen;
+        const tipY = wiperPivotY - Math.cos(sweepRad) * bladeLen;
+
+        // Wiper arm
+        ctx.strokeStyle = "#27272a";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(px, wiperPivotY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        // Large rubber squeegee blade
+        const halfBlade = bladeLen * 0.48;
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(
+          tipX - Math.cos(sweepRad) * halfBlade,
+          tipY - Math.sin(sweepRad) * halfBlade
+        );
+        ctx.lineTo(
+          tipX + Math.cos(sweepRad) * halfBlade,
+          tipY + Math.sin(sweepRad) * halfBlade
+        );
+        ctx.stroke();
+
+        // Pivot joint
+        ctx.fillStyle = "#3f3f46";
+        ctx.beginPath();
+        ctx.arc(px, wiperPivotY, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // --- 10. MAIN ANIMATION LOOP ---
+    let lastFrameTime = performance.now();
+    function frameLoop(now) {
+      try {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        updateSimulation(dt);
+
+        ctx.clearRect(0, 0, viewW, viewH);
+        drawNightSkyAndCitySilhouette();
+        drawWetStreetAndSidewalks();
+        drawRipplesAndSplashes();
+
+        // Depth-sorted renderables from far to near
+        const renderables = [];
+        for (const b of buildings) {
+          renderables.push({ z: b.z + b.depth * 0.5, draw: () => drawBuilding(b) });
+        }
+        for (const l of lamps) {
+          renderables.push({ z: l.z, draw: () => drawStreetLamp(l) });
+        }
+        renderables.push({ z: trafficState.signalZ, draw: drawTrafficLight });
+        for (const p of pedestrians) {
+          renderables.push({ z: p.z, draw: () => drawPedestrian(p) });
+        }
+        for (const v of cornVendors) {
+          renderables.push({ z: v.z, draw: () => drawCornVendor(v) });
+        }
+        for (const c of streetCars) {
+          renderables.push({ z: c.z, draw: () => drawStreetCar(c) });
+        }
+
+        renderables.sort((a, b) => b.z - a.z);
+        for (const item of renderables) {
+          item.draw();
+        }
+
+        drawSmokePuffs();
+        drawRainStreaks();
+        drawVintageCarPOVAndWipers();
+      } catch (err) {
+        // Keep loop alive even if an individual frame hits a transient error
+      }
+
+      requestAnimationFrame(frameLoop);
+    }
+
+    requestAnimationFrame(frameLoop);
+  </script>
+</body>
+</html>
