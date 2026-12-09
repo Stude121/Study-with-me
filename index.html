@@ -17,12 +17,14 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: #07090e;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #f5f5f4;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .font-mono-num {
@@ -165,50 +167,50 @@
   </div>
 
   <!-- Top HUD: Study & Break Timer (Left) + Cassette Quran Player & Mix Controls (Right) -->
-  <header class="fixed top-3 left-3 right-3 z-20 flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-2.5 pointer-events-none">
+  <header class="fixed top-2 sm:top-3 left-2 right-2 sm:left-3 sm:right-3 z-20 flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-2 sm:gap-2.5 pointer-events-none max-h-[62dvh] overflow-y-auto lg:overflow-visible">
 
     <!-- STUDY & BREAK TIMER CARD -->
     <section aria-label="Study and Break Timer"
-      class="pointer-events-auto glass-panel rounded-2xl p-3 sm:p-3.5 w-full lg:w-[430px] max-w-full">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-2">
+      class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full lg:w-[430px] max-w-full">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <span id="phaseBadge"
-            class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            class="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">
             Study Session
           </span>
-          <span id="sessionCounter" class="text-xs text-stone-400">Cycle #1</span>
+          <span id="sessionCounter" class="text-[11px] sm:text-xs text-stone-400 truncate">Cycle #1</span>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 shrink-0">
           <button id="toggleTimerConfigBtn" type="button"
-            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 border border-white/10 transition cursor-pointer">
-            ⚙️ Set Durations
+            class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 border border-white/10 transition cursor-pointer">
+            ⚙️ <span class="hidden xs:inline sm:inline">Set</span> Durations
           </button>
           <button id="switchPhaseBtn" type="button" title="Switch between Study and Break"
-            class="px-2 py-1 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-amber-200 border border-white/10 transition cursor-pointer">
+            class="px-2 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-amber-200 border border-white/10 transition cursor-pointer">
             ⇄ Mode
           </button>
         </div>
       </div>
 
       <!-- Main Countdown Readout & Controls -->
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <div id="timerDisplay" class="font-mono-num text-3xl sm:text-4xl font-bold tracking-tight text-amber-50 drop-shadow">
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <div class="min-w-0">
+          <div id="timerDisplay" class="font-mono-num text-2xl sm:text-4xl font-bold tracking-tight text-amber-50 drop-shadow">
             25:00
           </div>
-          <div id="timerSubStatus" class="text-[11px] text-stone-400 mt-0.5">
+          <div id="timerSubStatus" class="text-[10px] sm:text-[11px] text-stone-400 mt-0.5 truncate">
             Study 25m 00s • Break 5m 00s
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="startPauseTimerBtn" type="button"
-            class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-lg shadow-amber-500/25 transition cursor-pointer">
+            class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-lg shadow-amber-500/25 transition cursor-pointer">
             ▶ Start
           </button>
           <button id="resetTimerBtn" type="button"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
+            class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
             ↺ Reset
           </button>
         </div>
@@ -276,26 +278,26 @@
 
     <!-- VINTAGE CASSETTE QURAN PLAYER & AMBIENT MIXER CARD -->
     <section aria-label="Vintage Cassette Quran Player"
-      class="pointer-events-auto glass-panel rounded-2xl p-3 sm:p-3.5 w-full lg:w-[490px] max-w-full">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full lg:w-[490px] max-w-full">
+      <div class="flex flex-row items-center gap-2.5 sm:gap-3">
 
         <!-- Miniature Vintage Cassette Tape Visual -->
-        <div class="relative shrink-0 w-full sm:w-32 h-20 rounded-xl bg-gradient-to-br from-stone-800 via-stone-900 to-black border border-amber-500/30 p-2 flex flex-col justify-between overflow-hidden">
+        <div class="relative shrink-0 w-24 sm:w-32 h-16 sm:h-20 rounded-xl bg-gradient-to-br from-stone-800 via-stone-900 to-black border border-amber-500/30 p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden">
           <!-- Tape label -->
-          <div class="bg-amber-100 text-stone-900 rounded px-1.5 py-0.5 flex items-center justify-between text-[9px] font-bold tracking-tight">
+          <div class="bg-amber-100 text-stone-900 rounded px-1 sm:px-1.5 py-0.5 flex items-center justify-between text-[8px] sm:text-[9px] font-bold tracking-tight">
             <span class="truncate" id="cassetteLabelReciter">A. BASIT</span>
-            <span class="text-amber-800">SIDE A • 90</span>
+            <span class="text-amber-800 hidden sm:inline">SIDE A • 90</span>
           </div>
           <!-- Two spinning tape reels -->
           <div class="flex items-center justify-around my-auto">
-            <div id="reelLeft" class="w-6 h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
-              <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+            <div id="reelLeft" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
+              <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400"></div>
             </div>
-            <div class="w-7 h-3.5 rounded-sm bg-stone-950/90 border border-stone-700 flex items-center justify-center">
+            <div class="w-5 sm:w-7 h-3 sm:h-3.5 rounded-sm bg-stone-950/90 border border-stone-700 flex items-center justify-center">
               <div id="tapeLed" class="w-1.5 h-1.5 rounded-full bg-stone-600"></div>
             </div>
-            <div id="reelRight" class="w-6 h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
-              <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+            <div id="reelRight" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-stone-400 bg-stone-950 flex items-center justify-center reel-spin reel-paused">
+              <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400"></div>
             </div>
           </div>
           <div class="text-[8px] font-mono-num text-stone-400 flex justify-between">
@@ -305,10 +307,10 @@
         </div>
 
         <!-- Reciter, Surah & Deck Controls -->
-        <div class="flex-1 min-w-0 space-y-2">
-          <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
+          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
             <select id="reciterSelect" aria-label="Select Quran Reciter"
-              class="flex-1 min-w-[150px] bg-stone-950/90 border border-amber-500/30 rounded-lg px-2 py-1 text-xs text-amber-100 focus:outline-none focus:border-amber-400 cursor-pointer">
+              class="flex-1 min-w-[125px] bg-stone-950/90 border border-amber-500/30 rounded-lg px-2 py-1 text-[11px] sm:text-xs text-amber-100 focus:outline-none focus:border-amber-400 cursor-pointer">
               <option value="0">🎙️ Sheikh Abdul Basit</option>
               <option value="1">🎙️ Sheikh Mahmoud El-Banna</option>
               <option value="2">🎙️ Sheikh Mahmoud Al-Hussary</option>
@@ -317,38 +319,38 @@
             </select>
 
             <select id="surahSelect" aria-label="Select Surah"
-              class="w-32 bg-stone-950/90 border border-white/15 rounded-lg px-2 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+              class="w-24 sm:w-32 bg-stone-950/90 border border-white/15 rounded-lg px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs text-stone-200 focus:outline-none focus:border-amber-400 cursor-pointer">
             </select>
           </div>
 
           <!-- Cassette Transport Buttons + Tape EQ + Mixer Toggle -->
-          <div class="flex items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
             <div class="flex items-center gap-1">
               <button id="prevSurahBtn" type="button" title="Previous Surah"
-                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                class="deck-btn px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
                 ⏮
               </button>
               <button id="playPauseQuranBtn" type="button"
-                class="deck-btn px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-xs shadow cursor-pointer">
+                class="deck-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-xs shadow cursor-pointer">
                 ▶ Play
               </button>
               <button id="stopQuranBtn" type="button" title="Stop Cassette"
-                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                class="deck-btn px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
                 ⏹
               </button>
               <button id="nextSurahBtn" type="button" title="Next Surah"
-                class="deck-btn px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
+                class="deck-btn px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-xs text-stone-200 border border-white/10 cursor-pointer">
                 ⏭
               </button>
             </div>
 
             <div class="flex items-center gap-1">
               <button id="tapeWarmthBtn" type="button" title="Toggle Analog Cassette Tape EQ"
-                class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/35 hover:bg-amber-500/30 transition cursor-pointer">
+                class="px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/35 hover:bg-amber-500/30 transition cursor-pointer">
                 Tape EQ: ON
               </button>
               <button id="toggleMixerBtn" type="button" title="Adjust Rain, Wipers, Street & Quran Volumes"
-                class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
+                class="px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/10 transition cursor-pointer">
                 🎚️ Mix
               </button>
             </div>
@@ -380,33 +382,33 @@
   </header>
 
   <!-- Bottom Floating Controls: Windshield Wiper Speed, Rain Intensity & Study Notes -->
-  <div class="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full glass-panel max-w-[96vw]">
-    <span class="text-[11px] font-semibold text-amber-200/90 pl-1">Wipers (5s):</span>
+  <div class="fixed bottom-10 sm:bottom-11 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl sm:rounded-full glass-panel w-[95vw] sm:w-auto max-w-[96vw]">
+    <span class="text-[10px] sm:text-[11px] font-semibold text-amber-200/90 pl-0.5">Wipers:</span>
     <div id="wiperModeGroup" class="flex items-center gap-1">
-      <button type="button" data-wiper="off" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">Off</button>
-      <button type="button" data-wiper="int" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-stone-950 cursor-pointer">5s CYCLE</button>
-      <button type="button" data-wiper="low" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">STEADY</button>
-      <button type="button" data-wiper="high" class="wiper-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">FAST</button>
+      <button type="button" data-wiper="off" class="wiper-btn px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">Off</button>
+      <button type="button" data-wiper="int" class="wiper-btn px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500 text-stone-950 cursor-pointer">5s CYCLE</button>
+      <button type="button" data-wiper="low" class="wiper-btn px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">STEADY</button>
+      <button type="button" data-wiper="high" class="wiper-btn px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-stone-800/80 text-stone-300 hover:bg-stone-700 cursor-pointer">FAST</button>
     </div>
 
     <div class="h-4 w-px bg-white/15 mx-0.5 hidden sm:block"></div>
 
-    <label class="flex items-center gap-1.5 text-[11px] text-stone-300">
+    <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-stone-300">
       <span>🌧️ Rain</span>
-      <input id="rainIntensitySlider" type="range" min="20" max="100" value="85" class="warm-slider w-20 sm:w-24 cursor-pointer" />
+      <input id="rainIntensitySlider" type="range" min="20" max="100" value="85" class="warm-slider w-16 sm:w-24 cursor-pointer" />
     </label>
 
     <div class="h-4 w-px bg-white/15 mx-0.5 hidden sm:block"></div>
 
     <button id="toggleNotesBtn" type="button"
-      class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition cursor-pointer pr-2.5">
+      class="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition cursor-pointer">
       📝 Notes &amp; Tasks
     </button>
   </div>
 
   <!-- Study Notes & Tasks Drawer Panel -->
   <aside id="notesDrawer" aria-label="Study Notes and Tasks"
-    class="hidden fixed bottom-24 right-3 sm:right-4 z-30 w-[92vw] sm:w-80 glass-panel rounded-2xl p-3.5 space-y-3 border border-amber-400/25">
+    class="hidden fixed bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 z-30 w-[94vw] sm:w-80 glass-panel rounded-2xl p-3.5 space-y-3 border border-amber-400/25">
     <div class="flex items-center justify-between border-b border-white/10 pb-2">
       <div class="flex items-center gap-1.5">
         <span class="text-sm">📝</span>
@@ -1334,7 +1336,8 @@
     }
 
     function getFov() {
-      return Math.min(viewW, viewH) * 0.78;
+      const base = Math.min(viewW, viewH);
+      return viewW < 640 ? base * 0.98 : base * 0.78;
     }
 
     /**
